@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>站点内页监控</title>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/tiktok.css" />
+  <link rel="stylesheet" href="/assets/sites.css" />
+</head>
+<body class="page-sites">
+  <div class="page-bg" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="/assets/logo.png" alt="" width="41" height="41" />
+      <div>
+        <p class="brand-name">站点内页监控</p>
+        <p class="brand-sub">Sitemap 差分 · 新内页≈新词</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/">模型新词</a>
+      <a href="/tiktok">TikTok 热词</a>
+      <a href="/trends">谷歌趋势</a>
+      <a href="/reddit">Reddit</a>
+      <a href="/toolify">Toolify</a>
+      <a href="/webcafe">Web.Cafe</a>
+      <a class="active" href="/sites">站点监控</a>
+    </nav>
+    <button type="button" class="btn" id="btnLogout">退出</button>
+
+    <div class="meta">
+      <span class="pill" id="scanAt">—</span>
+      <button type="button" class="btn" id="btnScan">重新扫描</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>竞品站点<br /><em>新内页雷达</em></h1>
+      <p class="lede" id="capSummary">
+        监控目标站 sitemap，一旦出现新内页立刻标出（通常对应新功能 / 新词落地页）。可在 config/sites.yaml 继续加站。
+      </p>
+      <div class="stats">
+        <div class="stat"><strong id="statSites">0</strong><span>监控站点数</span></div>
+        <div class="stat"><strong id="statUrls">0</strong><span>Sitemap URL</span></div>
+        <div class="stat"><strong id="statNew">0</strong><span>本轮新页</span></div>
+        <div class="stat"><strong id="statHist">0</strong><span>历史新页</span></div>
+      </div>
+      <div class="filters">
+        <input id="q" type="search" placeholder="搜关键词 / 路径 / URL…" />
+        <select id="siteFilter">
+          <option value="all">全部站点</option>
+        </select>
+        <select id="view">
+          <option value="new">仅本轮新页</option>
+          <option value="history">历史新页</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>监控站点</h2>
+        <p id="sitesNote">—</p>
+      </div>
+      <div class="site-cards" id="siteCards"></div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>新内页 / 新词候选</h2>
+        <p id="listNote">首次扫描会建立基线，不会把存量页当成新词</p>
+      </div>
+      <div class="list" id="pageList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>状态 · Cloudflare KV + 定时扫描</span>
+    <a href="https://filmora.wondershare.com/sitemap.xml" target="_blank" rel="noopener">Filmora sitemap</a>
+    <a href="https://raphael.app/sitemap.xml" target="_blank" rel="noopener">Raphael sitemap</a>
+  </footer>
+
+  <script src="/assets/sites.js"></script>
+<script>document.getElementById("btnLogout")?.addEventListener("click",async()=>{await fetch("/api/logout");location.href="/login";});</script>
+</body>
+</html>

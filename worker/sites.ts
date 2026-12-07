@@ -1,0 +1,438 @@
+export type SiteConfig = {
+  id: string;
+  name: string;
+  home_url: string;
+  sitemap_url: string;
+  /** 忽略 /zh/ /ja/ 等多语言路径，只保留主站页 */
+  primary_locale_only?: boolean;
+  enabled?: boolean;
+};
+
+export type SitePageItem = {
+  site_id: string;
+  site_name: string;
+  url: string;
+  path: string;
+  keyword: string;
+  lastmod: string;
+  is_new: boolean;
+  first_seen: string;
+};
+
+export interface SitesEnv {
+  SITES_KV?: KVNamespace;
+  NOTIFY_WEBHOOK?: string;
+}
+
+/** 可扩展站点列表（与 config/sites.yaml 保持同步） */
+export const DEFAULT_SITES: SiteConfig[] = [
+  {
+    id: "filmora",
+    name: "Filmora",
+    home_url: "https://filmora.wondershare.com/",
+    sitemap_url: "https://filmora.wondershare.com/sitemap.xml",
+    enabled: true,
+  },
+  {
+    id: "raphael",
+    name: "Raphael",
+    home_url: "https://raphael.app/",
+    sitemap_url: "https://raphael.app/sitemap.xml",
+    primary_locale_only: true,
+    enabled: true,
+  },
+];
+
+const UA = "NewWordMonitorRadar/0.1 (+sites-sitemap-monitor; contact support@trendmonitor.blog)";
+const MAX_CHILD_SITEMAPS = 40;
+const MAX_URLS_PER_SITE = 60000;
+const HISTORY_LIMIT = 300;
+
+/** 常见语言前缀；避免把 /ai-xxx 这类产品路径误判成 locale */
+const LOCALE_CODES = new Set([
+  "en", "en-us", "en-gb", "zh", "zh-cn", "zh-tw", "zh-hk", "ja", "ko", "de", "fr", "it", "es",
+  "es-mx", "es-es", "pt", "pt-br", "pt-pt", "hi", "ar", "bn", "id", "ms", "th", "he", "ru",
+  "ur", "tr", "vi", "fa", "mr", "ta", "pl", "te", "ne", "da", "fi", "nl", "no", "sv", "uk",
+  "cs", "ro", "hu", "el", "bg", "sk", "hr", "lt", "lv", "et", "sl", "sr",
+]);
+
+function hasLocalePrefix(url: string): boolean {
+  try {
+    const seg = new URL(url).pathname.replace(/^\//, "").split("/")[0]?.toLowerCase() || "";
+    return Boolean(seg) && LOCALE_CODES.has(seg);
+  } catch {
+    return false;
+  }
+}
+
+function nowIso(): string {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+function decodeXml(s: string): string {
+  return s
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+export function keywordFromUrl(url: string): { path: string; keyword: string } {
+  try {
+    const u = new URL(url);
+    const path = u.pathname || "/";
+    const base = path.replace(/\/$/, "").split("/").pop() || path;
+    const keyword = base
+      .replace(/\.html?$/i, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return { path, keyword: keyword || path };
+  } catch {
+    return { path: url, keyword: url };
+  }
+}
+
+async function fetchText(url: string): Promise<string> {
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": UA,
+      Accept: "application/xml,text/xml,text/plain,*/*",
+    },
+    redirect: "follow",
+  });
+  if (!res.ok) throw new Error(`拉取失败 HTTP ${res.status}: ${url}`);
+  return await res.text();
+}
+
+function extractLocs(xml: string): string[] {
+  const out: string[] = [];
+  const re = /<loc[^>]*>\s*([^<]+?)\s*<\/loc>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(xml))) {
+    const loc = decodeXml(m[1].trim());
+    if (loc) out.push(loc);
+  }
+  return out;
+}
+
+function extractUrlEntries(xml: string): { loc: string; lastmod: string }[] {
+  const blocks = xml.match(/<url\b[\s\S]*?<\/url>/gi) || [];
+  if (!blocks.length) {
+    return extractLocs(xml).map((loc) => ({ loc, lastmod: "" }));
+  }
+  return blocks
+    .map((block) => {
+      const locM = block.match(/<loc[^>]*>\s*([^<]+?)\s*<\/loc>/i);
+      if (!locM) return null;
+      const lastM = block.match(/<lastmod[^>]*>\s*([^<]+?)\s*<\/lastmod>/i);
+      return {
+        loc: decodeXml(locM[1].trim()),
+        lastmod: lastM ? decodeXml(lastM[1].trim()) : "",
+      };
+    })
+    .filter((x): x is { loc: string; lastmod: string } => Boolean(x?.loc));
+}
+
+async function collectSitemapUrls(
+  sitemapUrl: string,
+  depth = 0,
+  seen = new Set<string>()
+): Promise<{ loc: string; lastmod: string }[]> {
+  if (depth > 3) return [];
+  if (seen.has(sitemapUrl)) return [];
+  seen.add(sitemapUrl);
+
+  const xml = await fetchText(sitemapUrl);
+  const isIndex = /<sitemapindex[\s>]/i.test(xml);
+
+  if (isIndex) {
+    const childLocs = extractLocs(xml).slice(0, MAX_CHILD_SITEMAPS);
+    const all: { loc: string; lastmod: string }[] = [];
+    for (const child of childLocs) {
+      const part = await collectSitemapUrls(child, depth + 1, seen);
+      for (const row of part) {
+        all.push(row);
+        if (all.length >= MAX_URLS_PER_SITE) return all;
+      }
+    }
+    return all;
+  }
+
+  // 大站 sitemap（如 Raphael ~14MB）避免逐块解析 <url>，只抽 <loc>
+  if (xml.length > 1_500_000) {
+    return extractLocs(xml)
+      .slice(0, MAX_URLS_PER_SITE)
+      .map((loc) => ({ loc, lastmod: "" }));
+  }
+  return extractUrlEntries(xml).slice(0, MAX_URLS_PER_SITE);
+}
+
+async function loadBaseline(kv: KVNamespace | undefined, siteId: string): Promise<Set<string>> {
+  if (!kv) return new Set();
+  const raw = await kv.get(`baseline:${siteId}`);
+  if (!raw) return new Set();
+  if (raw.startsWith("[")) {
+    try {
+      const arr = JSON.parse(raw) as string[];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
+    }
+  }
+  return new Set(raw.split("\n").map((s) => s.trim()).filter(Boolean));
+}
+
+async function saveBaseline(kv: KVNamespace | undefined, siteId: string, urls: string[]): Promise<void> {
+  if (!kv) return;
+  // 换行存储更省体积
+  await kv.put(`baseline:${siteId}`, urls.join("\n"));
+}
+
+async function loadHistory(kv: KVNamespace | undefined): Promise<SitePageItem[]> {
+  if (!kv) return [];
+  const raw = await kv.get("history");
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw) as SitePageItem[];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveHistory(kv: KVNamespace | undefined, items: SitePageItem[]): Promise<void> {
+  if (!kv) return;
+  await kv.put("history", JSON.stringify(items.slice(0, HISTORY_LIMIT)));
+}
+
+export async function notifyNewPages(
+  env: SitesEnv,
+  payload: {
+    scanned_at: string;
+    new_total: number;
+    sites: { id: string; name: string; new_count: number }[];
+    items: SitePageItem[];
+  }
+): Promise<{ sent: boolean; error?: string }> {
+  const hook = (env.NOTIFY_WEBHOOK || "").trim();
+  if (!hook || payload.new_total <= 0) return { sent: false };
+
+  const lines = payload.items.slice(0, 15).map((x) => `• ${x.keyword} — ${x.url}`);
+  const more = payload.new_total > lines.length ? `\n…另有 ${payload.new_total - lines.length} 条` : "";
+  const siteBits = payload.sites
+    .filter((s) => s.new_count > 0)
+    .map((s) => `${s.name} +${s.new_count}`)
+    .join(" · ");
+  const text =
+    `【站点内页监控】发现 ${payload.new_total} 条新内页（${siteBits || "—"}）\n` +
+    `时间 ${payload.scanned_at}\n` +
+    lines.join("\n") +
+    more +
+    `\n面板 https://trendmonitor.blog/sites`;
+
+  try {
+    const res = await fetch(hook, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        content: text,
+        text,
+        msgtype: "text",
+        markdown: { content: text },
+      }),
+    });
+    if (!res.ok) {
+      return { sent: false, error: `webhook HTTP ${res.status}` };
+    }
+    return { sent: true };
+  } catch (e) {
+    return { sent: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function scanSitesLive(
+  env: SitesEnv,
+  opts: {
+    persist?: boolean;
+    notify?: boolean;
+    trigger?: string;
+    siteIds?: string[];
+  } = {}
+): Promise<Record<string, unknown>> {
+  const persist = opts.persist !== false;
+  const notify = opts.notify !== false;
+  const trigger = opts.trigger || "manual";
+  const scannedAt = nowIso();
+  const kv = env.SITES_KV;
+
+  const allEnabled = DEFAULT_SITES.filter((s) => s.enabled !== false);
+  let sites = allEnabled;
+  const partial = Boolean(opts.siteIds?.length);
+  if (partial) {
+    const want = new Set(opts.siteIds);
+    sites = allEnabled.filter((s) => want.has(s.id));
+  }
+
+  const prevLatest = (await loadSitesLatest(env, null)) || {};
+  const prevSites = Array.isArray(prevLatest.sites)
+    ? (prevLatest.sites as Record<string, unknown>[])
+    : [];
+
+  const siteSummaries: Record<string, unknown>[] = [];
+  const newItems: SitePageItem[] = [];
+  let newTotal = 0;
+  let urlTotal = 0;
+
+  for (const site of sites) {
+    try {
+      const entries = await collectSitemapUrls(site.sitemap_url);
+      let urls = [...new Set(entries.map((e) => e.loc))];
+      if (site.primary_locale_only) {
+        urls = urls.filter((u) => !hasLocalePrefix(u));
+      }
+      const lastmodMap = new Map(entries.map((e) => [e.loc, e.lastmod]));
+      urlTotal += urls.length;
+
+      const baseline = await loadBaseline(kv, site.id);
+      const firstRun = baseline.size === 0;
+      const fresh: SitePageItem[] = [];
+
+      if (!firstRun) {
+        for (const loc of urls) {
+          if (baseline.has(loc)) continue;
+          const { path, keyword } = keywordFromUrl(loc);
+          fresh.push({
+            site_id: site.id,
+            site_name: site.name,
+            url: loc,
+            path,
+            keyword,
+            lastmod: lastmodMap.get(loc) || "",
+            is_new: true,
+            first_seen: scannedAt,
+          });
+        }
+      }
+
+      if (persist) {
+        await saveBaseline(kv, site.id, urls);
+      }
+
+      newTotal += fresh.length;
+      newItems.push(...fresh);
+      siteSummaries.push({
+        id: site.id,
+        name: site.name,
+        home_url: site.home_url,
+        sitemap_url: site.sitemap_url,
+        url_count: urls.length,
+        baseline_count: baseline.size,
+        new_count: fresh.length,
+        first_run: firstRun,
+        error: null,
+      });
+    } catch (e) {
+      siteSummaries.push({
+        id: site.id,
+        name: site.name,
+        home_url: site.home_url,
+        sitemap_url: site.sitemap_url,
+        url_count: 0,
+        baseline_count: 0,
+        new_count: 0,
+        first_run: false,
+        error: e instanceof Error ? e.message : String(e),
+      });
+    }
+  }
+
+  let history = await loadHistory(kv);
+  if (newItems.length) {
+    const seen = new Set(newItems.map((x) => x.url));
+    history = [...newItems, ...history.filter((h) => !seen.has(h.url))].slice(0, HISTORY_LIMIT);
+    if (persist) await saveHistory(kv, history);
+  }
+
+  let notifyResult: { sent: boolean; error?: string } = { sent: false };
+  if (notify && newTotal > 0) {
+    notifyResult = await notifyNewPages(env, {
+      scanned_at: scannedAt,
+      new_total: newTotal,
+      sites: siteSummaries.map((s) => ({
+        id: String(s.id),
+        name: String(s.name),
+        new_count: Number(s.new_count || 0),
+      })),
+      items: newItems,
+    });
+  }
+
+  // 单站扫描时合并旧结果，避免覆盖掉其它已监控站点
+  let mergedSites = siteSummaries;
+  if (partial) {
+    const updated = new Set(siteSummaries.map((s) => String(s.id)));
+    mergedSites = [
+      ...siteSummaries,
+      ...prevSites.filter((s) => !updated.has(String(s.id))),
+    ];
+    // 按配置顺序排列
+    const order = new Map(allEnabled.map((s, i) => [s.id, i]));
+    mergedSites.sort(
+      (a, b) => (order.get(String(a.id)) ?? 99) - (order.get(String(b.id)) ?? 99)
+    );
+  }
+  const mergedUrlTotal = mergedSites.reduce((n, s) => n + Number(s.url_count || 0), 0);
+
+  const firstRuns = siteSummaries.filter((s) => s.first_run).length;
+  const note =
+    firstRuns > 0 && newTotal === 0
+      ? `首次建基线完成：${siteSummaries.map((s) => `${s.name} ${s.url_count} 页`).join(" · ")}。之后出现的新内页会标 NEW 并推送通知。`
+      : newTotal > 0
+        ? `发现 ${newTotal} 条新内页（可当新词跟进）。${notifyResult.sent ? "已推送通知。" : notifyResult.error ? `通知失败：${notifyResult.error}` : "未配置 NOTIFY_WEBHOOK，仅面板可见。"}`
+        : `本轮无新内页 · 共监控 ${mergedSites.length} 站 / ${mergedUrlTotal} URL`;
+
+  const result: Record<string, unknown> = {
+    scanned_at: scannedAt,
+    source: "sites",
+    trigger,
+    ok: true,
+    site_count: mergedSites.length,
+    url_total: mergedUrlTotal,
+    new_total: newTotal,
+    sites: mergedSites,
+    new_items: newItems,
+    items: history,
+    history_count: history.length,
+    notify: notifyResult,
+    note,
+  };
+
+  if (persist && kv) {
+    await kv.put("latest", JSON.stringify(result));
+  }
+
+  return result;
+}
+
+export async function loadSitesLatest(
+  env: SitesEnv,
+  assetFallback: unknown | null
+): Promise<Record<string, unknown> | null> {
+  if (env.SITES_KV) {
+    const raw = await env.SITES_KV.get("latest");
+    if (raw) {
+      try {
+        return JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        /* fall through */
+      }
+    }
+  }
+  if (assetFallback && typeof assetFallback === "object") {
+    return assetFallback as Record<string, unknown>;
+  }
+  return null;
+}

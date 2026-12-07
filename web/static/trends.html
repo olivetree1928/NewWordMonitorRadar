@@ -1,9 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Google 趋势词雷达</title>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
@@ -12,13 +13,12 @@
   <link rel="stylesheet" href="/assets/trends.css" />
 </head>
 <body class="page-trends">
+  <div class="page-bg" aria-hidden="true"></div>
   <div class="noise" aria-hidden="true"></div>
-  <div class="orb orb-a" aria-hidden="true"></div>
-  <div class="orb orb-b gt-orb" aria-hidden="true"></div>
 
   <header class="top">
     <div class="brand">
-      <span class="mark gt-mark" aria-hidden="true"></span>
+      <img class="brand-logo" src="/assets/logo.png" alt="" width="41" height="41" />
       <div>
         <p class="brand-name">Google 趋势词雷达</p>
         <p class="brand-sub">多地区热搜 · AI 相关过滤</p>
@@ -30,6 +30,8 @@
       <a class="active" href="/trends">谷歌趋势</a>
       <a href="/reddit">Reddit</a>
       <a href="/toolify">Toolify</a>
+      <a href="/webcafe">Web.Cafe</a>
+      <a href="/sites">站点监控</a>
     </nav>
     <button type="button" class="btn" id="btnLogout">退出</button>
 

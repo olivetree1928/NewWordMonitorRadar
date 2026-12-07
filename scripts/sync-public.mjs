@@ -22,12 +22,26 @@ const assetFiles = [
   "reddit.js",
   "toolify.css",
   "toolify.js",
+  "webcafe.css",
+  "webcafe.js",
+  "sites.css",
+  "sites.js",
   "login.css",
   "login.js",
 ];
 mkdirSync(join(publicDir, "assets"), { recursive: true });
 for (const f of assetFiles) {
   cpSync(join(staticDir, f), join(publicDir, "assets", f));
+}
+const staticAssetsDir = join(staticDir, "assets");
+if (existsSync(staticAssetsDir)) {
+  for (const f of ["bg.png", "logo.png", "trends-rade-1.png", "trends-rade-2.png", "trends-rade-3.png", "trends-rade-4.png"]) {
+    const src = join(staticAssetsDir, f);
+    if (existsSync(src)) {
+      cpSync(src, join(publicDir, "assets", f));
+      if (f === "bg.png" || f === "logo.png") cpSync(src, join(publicDir, f));
+    }
+  }
 }
 cpSync(join(staticDir, "index.html"), join(publicDir, "index.html"));
 cpSync(join(staticDir, "login.html"), join(publicDir, "login.html"));
@@ -44,7 +58,7 @@ for (const f of [
   if (existsSync(src)) cpSync(src, join(publicDir, f));
 }
 
-for (const page of ["tiktok", "trends", "reddit", "toolify"]) {
+for (const page of ["tiktok", "trends", "reddit", "toolify", "webcafe", "sites"]) {
   mkdirSync(join(publicDir, page), { recursive: true });
   cpSync(join(staticDir, `${page}.html`), join(publicDir, page, "index.html"));
   const p = join(publicDir, page, "index.html");
@@ -57,6 +71,8 @@ const dataPairs = [
   ["trends", "latest.json"],
   ["reddit", "latest.json"],
   ["toolify", "latest.json"],
+  ["webcafe", "latest.json"],
+  ["sites", "latest.json"],
 ];
 for (const [dir, file] of dataPairs) {
   const src = join(root, "data", dir, file);

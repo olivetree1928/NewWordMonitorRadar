@@ -1,0 +1,33 @@
+.wc-orb {
+  background: radial-gradient(circle, rgba(255, 156, 66, 0.16), transparent 70%) !important;
+}
+.wc-mark {
+  background: linear-gradient(135deg, #ff9c42, #ff5e5e) !important;
+}
+.page-webcafe .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+}
+.page-webcafe .filters input,
+.page-webcafe .filters select {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font: inherit;
+  border-radius: 12px;
+  padding: 0.6rem 0.85rem;
+}
+.page-webcafe .filters input {
+  min-width: min(280px, 100%);
+  flex: 1;
+}
+.page-webcafe .foot a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.page-webcafe .foot a:hover {
+  color: var(--accent);
+}

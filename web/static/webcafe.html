@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web.Cafe 新词</title>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/tiktok.css" />
+  <link rel="stylesheet" href="/assets/webcafe.css" />
+</head>
+<body class="page-webcafe">
+  <div class="page-bg" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="/assets/logo.png" alt="" width="41" height="41" />
+      <div>
+        <p class="brand-name">Web.Cafe 新词</p>
+        <p class="brand-sub">官方 API · 谷歌趋势新词发现</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/">模型新词</a>
+      <a href="/tiktok">TikTok 热词</a>
+      <a href="/trends">谷歌趋势</a>
+      <a href="/reddit">Reddit</a>
+      <a href="/toolify">Toolify</a>
+      <a class="active" href="/webcafe">Web.Cafe</a>
+      <a href="/sites">站点监控</a>
+    </nav>
+    <button type="button" class="btn" id="btnLogout">退出</button>
+
+    <div class="meta">
+      <span class="pill" id="scanAt">—</span>
+      <button type="button" class="btn" id="btnScan">重新扫描</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Web.Cafe<br /><em>新词发现</em></h1>
+      <p class="lede" id="capSummary">
+        通过官方 API 拉取已解锁的新词数据（需配置 WEBCAFE_TOKEN）。
+      </p>
+      <div class="stats">
+        <div class="stat"><strong id="statCount">0</strong><span>本页词数</span></div>
+        <div class="stat"><strong id="statTotal">—</strong><span>库内匹配</span></div>
+        <div class="stat"><strong id="statWorth">0</strong><span>值得做</span></div>
+        <div class="stat"><strong id="statTab">新词</strong><span>当前分类</span></div>
+      </div>
+      <div class="filters">
+        <input id="q" type="search" placeholder="搜关键词 / 简述…" />
+        <select id="tab">
+          <option value="new">新词</option>
+          <option value="resurgence">二次爆火</option>
+          <option value="evergreen">长期大词</option>
+          <option value="game">游戏</option>
+          <option value="all">全部</option>
+          <option value="skip">不值得做</option>
+        </select>
+        <select id="sort">
+          <option value="heat">按热度</option>
+          <option value="date">按出现日期</option>
+          <option value="name">按名称</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>关键词列表</h2>
+        <p id="listNote">数据来自 seo.web.cafe 官方 API</p>
+      </div>
+      <div class="list" id="kwList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>缓存 · <code>data/webcafe/latest.json</code></span>
+    <a id="sourceLink" href="https://new.web.cafe/keywords" target="_blank" rel="noopener">Web.Cafe 网页版</a>
+    <a href="https://seo.web.cafe/api/#keyword-data-service" target="_blank" rel="noopener">API 文档</a>
+  </footer>
+
+  <script src="/assets/webcafe.js"></script>
+<script>document.getElementById("btnLogout")?.addEventListener("click",async()=>{await fetch("/api/logout");location.href="/login";});</script>
+</body>
+</html>

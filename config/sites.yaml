@@ -1,0 +1,15 @@
+# 竞品 / 友商站点 sitemap 监控
+# 新增站点：复制下方条目，改 id / name / home_url / sitemap_url 即可
+sites:
+  - id: filmora
+    name: Filmora
+    home_url: https://filmora.wondershare.com/
+    sitemap_url: https://filmora.wondershare.com/sitemap.xml
+    enabled: true
+  - id: raphael
+    name: Raphael
+    home_url: https://raphael.app/
+    sitemap_url: https://raphael.app/sitemap.xml
+    # sitemap 含大量 /zh/ /ja/ 等多语言镜像，只盯主站英文页更干净
+    primary_locale_only: true
+    enabled: true

@@ -7,12 +7,17 @@ import {
   verifySession,
 } from "./auth";
 import { scanRedditLive } from "./reddit";
+import { loadSitesLatest, scanSitesLive } from "./sites";
 import { scanToolifyLive } from "./toolify";
+import { scanWebCafeLive } from "./webcafe";
 
 export interface Env {
   ASSETS: Fetcher;
+  SITES_KV?: KVNamespace;
   REDDIT_CLIENT_ID?: string;
   REDDIT_CLIENT_SECRET?: string;
+  WEBCAFE_TOKEN?: string;
+  NOTIFY_WEBHOOK?: string;
   AUTH_USERNAME?: string;
   AUTH_PASSWORD?: string;
   AUTH_SECRET?: string;
@@ -353,6 +358,14 @@ async function scanTikTokLive(): Promise<Record<string, unknown>> {
 }
 
 export default {
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      scanSitesLive(env, { persist: true, notify: true, trigger: "cron" }).catch((err) => {
+        console.error("sites cron failed", err);
+      })
+    );
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
@@ -421,6 +434,12 @@ export default {
     }
     if (pathname === "/toolify" || pathname === "/toolify/") {
       return env.ASSETS.fetch(new Request(new URL("/toolify/index.html", url.origin)));
+    }
+    if (pathname === "/webcafe" || pathname === "/webcafe/") {
+      return env.ASSETS.fetch(new Request(new URL("/webcafe/index.html", url.origin)));
+    }
+    if (pathname === "/sites" || pathname === "/sites/") {
+      return env.ASSETS.fetch(new Request(new URL("/sites/index.html", url.origin)));
     }
 
     if (pathname === "/api/health") {
@@ -507,6 +526,45 @@ export default {
           | Record<string, unknown>
           | null;
         return json(await scanToolifyLive(cached));
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+      }
+    }
+
+    if (pathname === "/api/webcafe/latest") {
+      const raw = await assetJson(env, "/data/webcafe/latest.json");
+      if (!raw) return json({ error: "no webcafe cache" }, 404);
+      return json(raw);
+    }
+
+    if (pathname === "/api/webcafe/scan" && request.method === "POST") {
+      try {
+        const tab = url.searchParams.get("tab") || "new";
+        const q = url.searchParams.get("q") || "";
+        return json(await scanWebCafeLive(env, { tab, q, maxPages: 5 }));
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+      }
+    }
+
+    if (pathname === "/api/sites/latest") {
+      const cached = await assetJson(env, "/data/sites/latest.json");
+      const raw = await loadSitesLatest(env, cached);
+      if (!raw) return json({ error: "no sites cache" }, 404);
+      return json(raw);
+    }
+
+    if (pathname === "/api/sites/scan" && request.method === "POST") {
+      try {
+        const site = url.searchParams.get("site") || "";
+        return json(
+          await scanSitesLive(env, {
+            persist: true,
+            notify: true,
+            trigger: "manual",
+            siteIds: site ? [site] : undefined,
+          })
+        );
       } catch (e) {
         return json({ error: e instanceof Error ? e.message : String(e) }, 500);
       }

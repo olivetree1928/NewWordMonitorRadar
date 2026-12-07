@@ -21,6 +21,16 @@
   "vars": {
     "AUTH_USERNAME": "admin"
   },
+  "kv_namespaces": [
+    {
+      "binding": "SITES_KV",
+      "id": "2363c23037294656b77e2f37e53da56d",
+      "preview_id": "75bdd926965842dfbc77c0c91544b4f8"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
   "routes": [
     { "pattern": "trendmonitor.blog", "custom_domain": true },
     { "pattern": "www.trendmonitor.blog", "custom_domain": true }

@@ -8,46 +8,13 @@
     #1a1418;
 }
 
-.nav {
-  display: flex;
-  gap: 0.35rem;
-  padding: 0.3rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255,255,255,0.02);
-}
-.nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 0.86rem;
-  font-weight: 600;
-  padding: 0.45rem 0.85rem;
-  border-radius: 999px;
-}
-.nav a:hover { color: var(--ink); }
-.nav a.active {
-  color: var(--ink);
+.page-tiktok .nav a.active {
   background: linear-gradient(120deg, rgba(255,92,138,0.2), rgba(37,244,238,0.12));
 }
-
-.btn {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: rgba(255,255,255,0.04);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-.btn:hover {
+.page-tiktok .btn:hover {
   border-color: rgba(255, 92, 138, 0.45);
   background: rgba(255, 92, 138, 0.08);
 }
-.btn:disabled { opacity: 0.5; cursor: wait; }
 
 .cap-grid {
   display: grid;

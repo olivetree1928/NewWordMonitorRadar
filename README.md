@@ -51,18 +51,28 @@ python -m src.tiktok_scanner  # 单独扫 TikTok 热词
 - 谷歌趋势页：http://127.0.0.1:8765/trends
 - Reddit 页：http://127.0.0.1:8765/reddit
 - Toolify 月榜：http://127.0.0.1:8765/toolify （默认第 80–150 名）
+- Web.Cafe 新词：http://127.0.0.1:8765/webcafe （官方 API，需会员令牌）
+- 站点内页监控：http://127.0.0.1:8765/sites （sitemap 差分，默认 Filmora）
 
 ```powershell
 python -m src.google_trends_scanner   # 扫 Google Trends RSS
 python -m src.reddit_scanner          # 扫 Reddit（需 OAuth）
 python -m src.toolify_scanner         # 扫 Toolify 月榜 80–150
+python -m src.webcafe_scanner         # 扫 Web.Cafe 新词（需 WEBCAFE_TOKEN）
+python -m src.sites_scanner           # 扫竞品 sitemap 新内页
 ```
 
+继续加监控站：编辑 `config/sites.yaml`（以及 `worker/sites.ts` 的 `DEFAULT_SITES`），然后重新部署。
+
 Reddit 需在 `.env` 配置 `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET`（[创建应用](https://www.reddit.com/prefs/apps)）。
+Web.Cafe 需在 [API 令牌页](https://seo.web.cafe/api/#token) 创建 `WEBCAFE_TOKEN`，并写入 `.env`。
+站点新页推送可选配置 `NOTIFY_WEBHOOK`（Discord / 企业微信 / 飞书 / Slack Incoming Webhook）。
 Cloudflare：
 ```powershell
 npx wrangler secret put REDDIT_CLIENT_ID
 npx wrangler secret put REDDIT_CLIENT_SECRET
+npx wrangler secret put WEBCAFE_TOKEN
+npx wrangler secret put NOTIFY_WEBHOOK
 ```
 
 ## 登录

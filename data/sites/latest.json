@@ -1,0 +1,29 @@
+{
+  "scanned_at": "2026-12-07T06:02:55Z",
+  "source": "sites",
+  "trigger": "manual",
+  "ok": true,
+  "site_count": 1,
+  "url_total": 12685,
+  "new_total": 0,
+  "sites": [
+    {
+      "id": "filmora",
+      "name": "Filmora",
+      "home_url": "https://filmora.wondershare.com/",
+      "sitemap_url": "https://filmora.wondershare.com/sitemap.xml",
+      "url_count": 12685,
+      "baseline_count": 0,
+      "new_count": 0,
+      "first_run": true,
+      "error": null
+    }
+  ],
+  "new_items": [],
+  "items": [],
+  "history_count": 0,
+  "notify": {
+    "sent": false
+  },
+  "note": "首次建基线完成：Filmora 12685 页。之后出现的新内页会标 NEW 并推送通知。"
+}

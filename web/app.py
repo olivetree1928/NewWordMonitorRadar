@@ -27,11 +27,15 @@ from src.tiktok_scanner import load_latest as load_tiktok_latest  # noqa: E402
 from src.tiktok_scanner import run_tiktok_scan  # noqa: E402
 from src.toolify_scanner import load_latest as load_toolify_latest  # noqa: E402
 from src.toolify_scanner import run_toolify_scan  # noqa: E402
+from src.webcafe_scanner import load_latest as load_webcafe_latest  # noqa: E402
+from src.webcafe_scanner import run_webcafe_scan  # noqa: E402
+from src.sites_scanner import load_latest as load_sites_latest  # noqa: E402
+from src.sites_scanner import run_sites_scan  # noqa: E402
 
 from web.auth_middleware import AuthMiddleware  # noqa: E402
 
 load_dotenv(ROOT / ".env")
-app = FastAPI(title="模型新词雷达", version="0.6.0")
+app = FastAPI(title="模型新词雷达", version="0.7.0")
 app.add_middleware(AuthMiddleware)
 app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
 
@@ -77,6 +81,16 @@ def reddit_page() -> FileResponse:
 @app.get("/toolify")
 def toolify_page() -> FileResponse:
     return FileResponse(STATIC / "toolify.html")
+
+
+@app.get("/webcafe")
+def webcafe_page() -> FileResponse:
+    return FileResponse(STATIC / "webcafe.html")
+
+
+@app.get("/sites")
+def sites_page() -> FileResponse:
+    return FileResponse(STATIC / "sites.html")
 
 
 @app.get("/api/latest")
@@ -165,12 +179,46 @@ def api_toolify_scan() -> dict:
         raise HTTPException(500, f"扫描失败: {exc}") from exc
 
 
+@app.get("/api/webcafe/latest")
+def api_webcafe_latest() -> dict:
+    data = load_webcafe_latest()
+    if not data:
+        raise HTTPException(404, "尚无 Web.Cafe 数据，请 POST /api/webcafe/scan")
+    return data
+
+
+@app.post("/api/webcafe/scan")
+def api_webcafe_scan(tab: str = "new", q: str = "") -> dict:
+    try:
+        return run_webcafe_scan(tab=tab, q=q)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(500, f"扫描失败: {exc}") from exc
+
+
+@app.get("/api/sites/latest")
+def api_sites_latest() -> dict:
+    data = load_sites_latest()
+    if not data:
+        raise HTTPException(404, "尚无站点监控数据，请 POST /api/sites/scan")
+    return data
+
+
+@app.post("/api/sites/scan")
+def api_sites_scan(site: str = "") -> dict:
+    try:
+        return run_sites_scan(site_ids=[site] if site else None)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(500, f"扫描失败: {exc}") from exc
+
+
 @app.get("/api/health")
 def health() -> dict:
     tt = load_tiktok_latest()
     tr = load_trends_latest()
     rd = load_reddit_latest()
     tf = load_toolify_latest()
+    wc = load_webcafe_latest()
+    st = load_sites_latest()
     return {
         "ok": True,
         "reports": _list_report_dates()[:5],
@@ -181,4 +229,9 @@ def health() -> dict:
         "toolify": bool(tf),
         "toolify_count": (tf or {}).get("count"),
         "toolify_period": (tf or {}).get("period"),
+        "webcafe": bool(wc),
+        "webcafe_count": (wc or {}).get("count"),
+        "sites": bool(st),
+        "sites_url_total": (st or {}).get("url_total"),
+        "sites_new_total": (st or {}).get("new_total"),
     }

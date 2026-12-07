@@ -7,7 +7,7 @@ import {
   verifySession,
 } from "./auth";
 import { scanRedditLive } from "./reddit";
-import { loadSitesLatest, scanSitesLive } from "./sites";
+import { listSitePages, loadSitesLatest, scanSitesLive } from "./sites";
 import { scanToolifyLive } from "./toolify";
 import { scanWebCafeLive } from "./webcafe";
 
@@ -568,6 +568,15 @@ export default {
       } catch (e) {
         return json({ error: e instanceof Error ? e.message : String(e) }, 500);
       }
+    }
+
+    if (pathname === "/api/sites/pages") {
+      const site = url.searchParams.get("site") || "";
+      if (!site) return json({ error: "missing site" }, 400);
+      const q = url.searchParams.get("q") || "";
+      const limit = Number(url.searchParams.get("limit") || 200);
+      const offset = Number(url.searchParams.get("offset") || 0);
+      return json(await listSitePages(env, site, { q, limit, offset }));
     }
 
     if (pathname.startsWith("/api/")) {

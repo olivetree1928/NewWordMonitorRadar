@@ -155,6 +155,51 @@ def load_latest() -> dict[str, Any] | None:
     return json.loads(LATEST.read_text(encoding="utf-8"))
 
 
+def list_site_pages(
+    site_id: str,
+    q: str = "",
+    limit: int = 200,
+    offset: int = 0,
+) -> dict[str, Any]:
+    configs = {str(c.get("id")): c for c in load_site_configs()}
+    site = configs.get(site_id)
+    if not site:
+        return {"ok": False, "error": f"unknown site: {site_id}", "items": [], "total": 0}
+    limit = min(max(int(limit or 200), 1), 500)
+    offset = max(int(offset or 0), 0)
+    qn = (q or "").strip().lower()
+    urls = sorted(load_baseline(site_id))
+    items = []
+    for url in urls:
+        path, keyword = keyword_from_url(url)
+        row = {
+            "url": url,
+            "path": path,
+            "keyword": keyword,
+            "site_id": site_id,
+            "site_name": site.get("name") or site_id,
+        }
+        if qn and qn not in f"{keyword} {path} {url}".lower():
+            continue
+        items.append(row)
+    return {
+        "ok": True,
+        "site_id": site_id,
+        "site_name": site.get("name") or site_id,
+        "home_url": site.get("home_url"),
+        "primary_locale_only": bool(site.get("primary_locale_only")),
+        "total": len(items),
+        "offset": offset,
+        "limit": limit,
+        "items": items[offset : offset + limit],
+        "note": (
+            "已过滤多语言镜像，只显示主站英文页"
+            if site.get("primary_locale_only")
+            else "来自监控基线，按路径整理"
+        ),
+    }
+
+
 def _notify(payload: dict[str, Any]) -> dict[str, Any]:
     hook = (os.getenv("NOTIFY_WEBHOOK") or "").strip()
     new_items = payload.get("new_items") or []

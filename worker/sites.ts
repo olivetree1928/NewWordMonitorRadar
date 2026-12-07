@@ -436,3 +436,40 @@ export async function loadSitesLatest(
   }
   return null;
 }
+
+/** 从基线拉干净页面列表（一行一页，不看原始乱 sitemap） */
+export async function listSitePages(
+  env: SitesEnv,
+  siteId: string,
+  opts: { q?: string; limit?: number; offset?: number } = {}
+): Promise<Record<string, unknown>> {
+  const site = DEFAULT_SITES.find((s) => s.id === siteId);
+  if (!site) {
+    return { ok: false, error: `unknown site: ${siteId}`, items: [], total: 0 };
+  }
+  const q = (opts.q || "").trim().toLowerCase();
+  const limit = Math.min(Math.max(opts.limit ?? 200, 1), 500);
+  const offset = Math.max(opts.offset ?? 0, 0);
+  const baseline = [...(await loadBaseline(env.SITES_KV, siteId))].sort();
+  const mapped = baseline.map((url) => {
+    const { path, keyword } = keywordFromUrl(url);
+    return { url, path, keyword, site_id: site.id, site_name: site.name };
+  });
+  const filtered = q
+    ? mapped.filter((x) => `${x.keyword} ${x.path} ${x.url}`.toLowerCase().includes(q))
+    : mapped;
+  return {
+    ok: true,
+    site_id: site.id,
+    site_name: site.name,
+    home_url: site.home_url,
+    primary_locale_only: Boolean(site.primary_locale_only),
+    total: filtered.length,
+    offset,
+    limit,
+    items: filtered.slice(offset, offset + limit),
+    note: site.primary_locale_only
+      ? "已过滤多语言镜像，只显示主站英文页"
+      : "来自监控基线，按路径整理",
+  };
+}

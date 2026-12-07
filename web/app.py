@@ -29,6 +29,7 @@ from src.toolify_scanner import load_latest as load_toolify_latest  # noqa: E402
 from src.toolify_scanner import run_toolify_scan  # noqa: E402
 from src.webcafe_scanner import load_latest as load_webcafe_latest  # noqa: E402
 from src.webcafe_scanner import run_webcafe_scan  # noqa: E402
+from src.sites_scanner import list_site_pages  # noqa: E402
 from src.sites_scanner import load_latest as load_sites_latest  # noqa: E402
 from src.sites_scanner import run_sites_scan  # noqa: E402
 
@@ -209,6 +210,14 @@ def api_sites_scan(site: str = "") -> dict:
         return run_sites_scan(site_ids=[site] if site else None)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(500, f"扫描失败: {exc}") from exc
+
+
+@app.get("/api/sites/pages")
+def api_sites_pages(site: str, q: str = "", limit: int = 200, offset: int = 0) -> dict:
+    data = list_site_pages(site_id=site, q=q, limit=limit, offset=offset)
+    if not data.get("ok"):
+        raise HTTPException(404, data.get("error") or "not found")
+    return data
 
 
 @app.get("/api/health")

@@ -75,6 +75,18 @@
 
     <section class="block">
       <div class="block-head">
+        <h2>主站页面列表</h2>
+        <p id="catalogNote">不用打开原始 sitemap；这里按关键词一行一条</p>
+      </div>
+      <div class="filters catalog-filters">
+        <select id="catalogSite"></select>
+        <input id="catalogQ" type="search" placeholder="搜页面关键词 / 路径…" />
+      </div>
+      <div class="list" id="catalogList"></div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
         <h2>新内页 / 新词候选</h2>
         <p id="listNote">首次扫描会建立基线，不会把存量页当成新词</p>
       </div>
@@ -84,8 +96,7 @@
 
   <footer class="foot">
     <span>状态 · Cloudflare KV + 定时扫描</span>
-    <a href="https://filmora.wondershare.com/sitemap.xml" target="_blank" rel="noopener">Filmora sitemap</a>
-    <a href="https://raphael.app/sitemap.xml" target="_blank" rel="noopener">Raphael sitemap</a>
+    <span>原始 sitemap 可能很乱，请用上方「主站页面列表」</span>
   </footer>
 
   <script src="/assets/sites.js"></script>

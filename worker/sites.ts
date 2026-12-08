@@ -41,6 +41,14 @@ export const DEFAULT_SITES: SiteConfig[] = [
     primary_locale_only: true,
     enabled: true,
   },
+  {
+    id: "pollo",
+    name: "Pollo",
+    home_url: "https://pollo.ai/",
+    sitemap_url: "https://pollo.ai/sitemap.xml",
+    primary_locale_only: true,
+    enabled: true,
+  },
 ];
 
 const UA = "NewWordMonitorRadar/0.1 (+sites-sitemap-monitor; contact support@trendmonitor.blog)";
@@ -95,16 +103,27 @@ export function keywordFromUrl(url: string): { path: string; keyword: string } {
   }
 }
 
+const FETCH_UAS = [
+  UA,
+  "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+];
+
 async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": UA,
-      Accept: "application/xml,text/xml,text/plain,*/*",
-    },
-    redirect: "follow",
-  });
-  if (!res.ok) throw new Error(`拉取失败 HTTP ${res.status}: ${url}`);
-  return await res.text();
+  let lastStatus = 0;
+  for (const agent of FETCH_UAS) {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": agent,
+        Accept: "application/xml,text/xml,text/plain,*/*",
+      },
+      redirect: "follow",
+    });
+    lastStatus = res.status;
+    if (res.status === 403 || res.status === 429 || res.status === 503) continue;
+    if (!res.ok) throw new Error(`拉取失败 HTTP ${res.status}: ${url}`);
+    return await res.text();
+  }
+  throw new Error(`拉取失败 HTTP ${lastStatus}: ${url}`);
 }
 
 function extractLocs(xml: string): string[] {

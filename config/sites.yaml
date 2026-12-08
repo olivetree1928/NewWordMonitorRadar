@@ -13,3 +13,9 @@ sites:
     # sitemap 含大量 /zh/ /ja/ 等多语言镜像，只盯主站英文页更干净
     primary_locale_only: true
     enabled: true
+  - id: pollo
+    name: Pollo
+    home_url: https://pollo.ai/
+    sitemap_url: https://pollo.ai/sitemap.xml
+    primary_locale_only: true
+    enabled: true

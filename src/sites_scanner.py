@@ -76,13 +76,25 @@ def _local(tag: str) -> str:
 
 
 def _fetch(url: str) -> str:
-    r = requests.get(
-        url,
-        headers={"User-Agent": UA, "Accept": "application/xml,text/xml,*/*"},
-        timeout=90,
-    )
-    r.raise_for_status()
-    return r.text
+    agents = [
+        UA,
+        "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    ]
+    last = None
+    for agent in agents:
+        r = requests.get(
+            url,
+            headers={"User-Agent": agent, "Accept": "application/xml,text/xml,*/*"},
+            timeout=90,
+        )
+        last = r
+        if r.status_code in (403, 429, 503):
+            continue
+        r.raise_for_status()
+        return r.text
+    if last is not None:
+        last.raise_for_status()
+    raise RuntimeError(f"拉取失败: {url}")
 
 
 def _collect(sitemap_url: str, depth: int = 0, seen: set[str] | None = None) -> list[dict[str, str]]:

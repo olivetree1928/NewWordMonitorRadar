@@ -8,6 +8,7 @@ import {
 } from "./auth";
 import { scanRedditLive } from "./reddit";
 import { loadModelsLatest, scanModelsFromBaselines } from "./models";
+import { loadTwitterLatest, scanTwitter, type GroupId } from "./twitter";
 import { listSitePages, loadSitesLatest, scanSitesLive } from "./sites";
 import { scanToolifyLive } from "./toolify";
 import { scanWebCafeLive } from "./webcafe";
@@ -19,6 +20,8 @@ export interface Env {
   REDDIT_CLIENT_SECRET?: string;
   WEBCAFE_TOKEN?: string;
   NOTIFY_WEBHOOK?: string;
+  TWITTERAPI_IO_KEY?: string;
+  X_BEARER_TOKEN?: string;
   AUTH_USERNAME?: string;
   AUTH_PASSWORD?: string;
   AUTH_SECRET?: string;
@@ -363,6 +366,7 @@ export default {
     ctx.waitUntil(
       scanSitesLive(env, { persist: true, notify: true, trigger: "cron" })
         .then(() => scanModelsFromBaselines(env, "https://trendmonitor.blog", { notify: true }))
+        .then(() => scanTwitter(env, "https://trendmonitor.blog", { notify: true }))
         .catch((err) => {
           console.error("sites cron failed", err);
         })
@@ -440,6 +444,9 @@ export default {
     }
     if (pathname === "/webcafe" || pathname === "/webcafe/") {
       return env.ASSETS.fetch(new Request(new URL("/webcafe/index.html", url.origin)));
+    }
+    if (pathname === "/twitter" || pathname === "/twitter/") {
+      return env.ASSETS.fetch(new Request(new URL("/twitter/index.html", url.origin)));
     }
     if (pathname === "/sites" || pathname === "/sites/") {
       return env.ASSETS.fetch(new Request(new URL("/sites/index.html", url.origin)));
@@ -558,6 +565,19 @@ export default {
       return json(raw);
     }
 
+    if (pathname === "/api/twitter/latest") {
+      return json(await loadTwitterLatest(env));
+    }
+
+    if (pathname === "/api/twitter/scan" && request.method === "POST") {
+      try {
+        const g = url.searchParams.get("group") as GroupId | null;
+        const groups = g && ["vendors", "bloggers", "demand"].includes(g) ? [g] : undefined;
+        return json(await scanTwitter(env, url.origin, { groups, notify: true }));
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+      }
+    }
     if (pathname === "/api/models/scan" && request.method === "POST") {
       try {
         return json(await scanModelsFromBaselines(env, url.origin, { notify: true }));

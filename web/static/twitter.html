@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>推特监控 · 模型厂商新品 / AI 博主 / 视频需求</title>
+  <link rel="icon" href="/assets/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/assets/twitter.css" />
+</head>
+<body class="page-twitter">
+  <div class="page-bg" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="/assets/logo.png" alt="" width="41" height="41" />
+      <div>
+        <p class="brand-name">推特监控</p>
+        <p class="brand-sub">厂商新品 · AI 博主 · 视频需求</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/">模型新词</a>
+      <a href="/tiktok">TikTok 热词</a>
+      <a href="/trends">谷歌趋势</a>
+      <a href="/reddit">Reddit</a>
+      <a href="/toolify">Toolify</a>
+      <a href="/webcafe">Web.Cafe</a>
+      <a href="/sites">站点监控</a>
+      <a class="active" href="/twitter">推特监控</a>
+    </nav>
+    <button type="button" class="btn" id="btnLogout">退出</button>
+
+    <div class="meta">
+      <span class="pill" id="scanAt">—</span>
+      <button type="button" class="btn" id="btnRefresh">刷新</button>
+      <button type="button" class="btn primary" id="btnScan">重新扫描</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>推特上<br /><em>谁在发新模型</em></h1>
+      <p class="lede">
+        盯住模型厂商官方账号与 AI 博主，并搜索用户对视频生成工具的需求和讨论；
+        自动从推文里抽取带版本号的模型名，和已知基线对比，只把没见过的标成新词。
+      </p>
+      <div class="stats">
+        <div class="stat"><strong id="statNewTerms">0</strong><span>新模型词</span></div>
+        <div class="stat"><strong id="statVendors">0</strong><span>厂商推文</span></div>
+        <div class="stat"><strong id="statBloggers">0</strong><span>博主推文</span></div>
+        <div class="stat"><strong id="statDemand">0</strong><span>需求讨论</span></div>
+      </div>
+      <p class="tw-banner" id="banner" hidden></p>
+    </section>
+
+    <section class="block" id="termsBlock">
+      <div class="block-head">
+        <h2>推文里发现的新模型词</h2>
+        <p id="termsNote">基线里没有的带版本号模型名</p>
+      </div>
+      <div class="grid" id="termsGrid"></div>
+    </section>
+
+    <section class="tabs-wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-g="vendors" role="tab">厂商新品</button>
+        <button class="tab" data-g="bloggers" role="tab">AI 博主</button>
+        <button class="tab" data-g="demand" role="tab">视频需求</button>
+      </div>
+      <div class="block-head tight">
+        <h2 id="gTitle">厂商新品</h2>
+        <p id="gDesc"></p>
+      </div>
+      <div class="tw-filters">
+        <input id="q" type="search" placeholder="搜关键词 / 账号 / 模型名…" />
+        <select id="sort">
+          <option value="time">按时间</option>
+          <option value="hot">按热度</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="onlyModels" /> 只看含模型名</label>
+      </div>
+      <p class="scan-status" id="scanStatus"></p>
+      <div class="list" id="tweetList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>数据源 · <span id="providerName">—</span> · 每 6 小时自动扫描</span>
+    <span>配置 Key：wrangler secret put TWITTERAPI_IO_KEY（或 X_BEARER_TOKEN）</span>
+  </footer>
+
+  <script src="/assets/twitter.js"></script>
+<script>document.getElementById("btnLogout")?.addEventListener("click",async()=>{await fetch("/api/logout");location.href="/login";});</script>
+</body>
+</html>

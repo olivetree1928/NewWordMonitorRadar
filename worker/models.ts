@@ -93,10 +93,9 @@ const SUFFIX_WORDS: Record<string, string> = {
   flare: "Flare",
   sunburst: "Sunburst",
   draft: "Draft",
-  plus: "Plus",
 };
 
-function normKey(name: string): string {
+export function normKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
@@ -109,7 +108,12 @@ export function modelFromUrl(url: string): string | null {
   } catch {
     return null;
   }
-  slug = slug.replace(/\.(html?|php)$/i, "").replace(/_/g, "-");
+  return modelFromSlug(slug.replace(/\.(html?|php)$/i, ""));
+}
+
+/** slug（seedance-2-6-flash）→ 规范模型名（Seedance 2.6 Flash） */
+export function modelFromSlug(rawSlug: string): string | null {
+  const slug = rawSlug.toLowerCase().replace(/_/g, "-");
   if (!slug || slug.length > 60) return null;
   const tokens = slug.split("-").filter(Boolean);
   if (tokens.length < 2) return null;
@@ -173,7 +177,29 @@ export function modelFromUrl(url: string): string | null {
   return name.length > 48 ? null : name;
 }
 
-async function loadKnownKeys(
+/** 从推文/任意文本里抽取模型名（需带版本号） */
+export function extractModelsFromText(text: string): string[] {
+  const brandWords = [
+    ...Object.keys(BRANDS2).map((k) => k.replace("-", "[\\s-]?")),
+    ...Object.keys(BRANDS),
+  ].sort((a, b) => b.length - a.length);
+  const suffixAlt = Object.keys(SUFFIX_WORDS).join("|");
+  const ver = `v?\\d+(?:\\.\\d+)?|[a-z]\\d+|${suffixAlt}`;
+  const re = new RegExp(`(?<![a-z0-9])(${brandWords.join("|")})((?:[\\s-]+(?:${ver}))*)(?![a-z0-9])`, "gi");
+  const out = new Set<string>();
+  const cleaned = text.replace(/https?:\/\/\S+/g, " ").replace(/[@#]\w+/g, " ");
+  for (const m of cleaned.matchAll(re)) {
+    const slug = `${m[1]}${m[2]}`
+      .toLowerCase()
+      .replace(/[\s]+/g, "-")
+      .replace(/(\d)\.(\d)/g, "$1-$2");
+    const name = modelFromSlug(slug);
+    if (name) out.add(name);
+  }
+  return [...out];
+}
+
+export async function loadKnownKeys(
   assets: { fetch(req: Request): Promise<Response> },
   origin: string
 ): Promise<Set<string>> {

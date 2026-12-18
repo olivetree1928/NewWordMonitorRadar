@@ -1,0 +1,60 @@
+.page-twitter .tw-banner {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 190, 90, 0.55);
+  background: rgba(255, 190, 90, 0.07);
+  color: #ffd08a;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.page-twitter .tw-banner code {
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tw-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.6rem 0 0.4rem;
+}
+.tw-filters input[type="search"],
+.tw-filters select {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font: inherit;
+  border-radius: 12px;
+  padding: 0.55rem 0.85rem;
+}
+.tw-filters input[type="search"] { flex: 1; min-width: min(260px, 100%); }
+.tw-filters .chk { color: var(--muted); font-size: 0.85rem; display: inline-flex; gap: 0.35rem; align-items: center; }
+.tw-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  margin-bottom: 0.7rem;
+  animation: rise 0.45s ease both;
+}
+.tw-card:hover { border-color: rgba(61, 255, 168, 0.3); }
+.tw-head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.tw-head b { font-size: 0.98rem; }
+.tw-head .h { color: var(--muted); font-size: 0.82rem; }
+.tw-head .t { margin-left: auto; color: var(--muted); font-size: 0.78rem; }
+.tw-text {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+.tw-foot { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; margin-top: 0.65rem; font-size: 0.8rem; color: var(--muted); }
+.tw-foot a { color: var(--accent); text-decoration: none; }
+.tw-foot a:hover { text-decoration: underline; }
+.tw-foot .mt { color: var(--ink); }
+.tag.model { color: var(--accent); border-color: rgba(61, 255, 168, 0.4); }
+.tag.model.fresh { color: #0b0f0d; background: var(--accent); border-color: var(--accent); font-weight: 700; }

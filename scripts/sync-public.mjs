@@ -26,6 +26,8 @@ const assetFiles = [
   "webcafe.js",
   "sites.css",
   "sites.js",
+  "twitter.css",
+  "twitter.js",
   "login.css",
   "login.js",
 ];
@@ -58,7 +60,7 @@ for (const f of [
   if (existsSync(src)) cpSync(src, join(publicDir, f));
 }
 
-for (const page of ["tiktok", "trends", "reddit", "toolify", "webcafe", "sites"]) {
+for (const page of ["tiktok", "trends", "reddit", "toolify", "webcafe", "sites", "twitter"]) {
   mkdirSync(join(publicDir, page), { recursive: true });
   cpSync(join(staticDir, `${page}.html`), join(publicDir, page, "index.html"));
   const p = join(publicDir, page, "index.html");

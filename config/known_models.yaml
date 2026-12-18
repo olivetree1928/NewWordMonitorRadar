@@ -3,6 +3,55 @@
 # 最近一轮（截至 2026-11-25）公开信源汇总
 
 video:
+  - name: Seedance 2.6
+    aliases: [Seedance2.6, Seedance-2.6, "Seedance 2.6 Flagship", dreamina-seedance-2-6]
+    vendor: ByteDance
+    first_seen: "2026-12-16"
+    note: "火山引擎 FORCE 大会发布；旗舰支持原生 4K，可编辑/延长已有片段；API 待开放"
+  - name: Seedance 2.6 Flash
+    aliases: [Seedance2.6 Flash, dreamina-seedance-2-6-flash]
+    vendor: ByteDance
+    first_seen: "2026-12-16"
+    note: "720p/1080p 快速版"
+  - name: Seedance 2.5
+    aliases: [Seedance2.5, Seedance-2.5]
+    vendor: ByteDance
+    first_seen: "2026-07-31"
+  - name: Seedance 2.5 Flash
+    aliases: [Seedance2.5 Flash]
+    vendor: ByteDance
+    first_seen: "2026-11-15"
+  - name: Kling 4.5 Preview
+    aliases: [Kling4.5 Preview, "Kling 4.5", Kling-4.5]
+    vendor: Kuaishou
+    first_seen: "2026-12-14"
+    note: "单次最长 45 秒，带 480p Draft Mode"
+  - name: HappyWan
+    aliases: [Happy Wan, "Wan HappyWan"]
+    vendor: Alibaba
+    first_seen: "2026-12-07"
+    note: "单次 45 秒；70 个多模态参考"
+  - name: HappyWan Prime
+    aliases: [HappyWan-Prime]
+    vendor: Alibaba
+    first_seen: "2026-12-09"
+  - name: PixVerse V7
+    aliases: [PixVerse7, "PixVerse v7", Pixverse-V7]
+    vendor: PixVerse (AISphere)
+    first_seen: "2026-12-15"
+    note: "单次最长 60 秒（beta）"
+  - name: Muse Video 2
+    aliases: [MuseVideo 2, Muse-Video-2]
+    vendor: Meta
+    first_seen: "2026-12-16"
+  - name: FLUX 3.1 Video
+    aliases: [FLUX3.1 Video, "Flux 3.1 Video"]
+    vendor: Black Forest Labs
+    first_seen: "2026-12-09"
+  - name: MAGI-2
+    aliases: [MAGI 2, Magi2]
+    vendor: Sand.ai
+    first_seen: "2026-11-25"
   - name: Kling 4.0
     aliases: [Kling4.0, Kling-4.0, "Kling 4"]
     vendor: Kuaishou
@@ -51,6 +100,11 @@ video:
     aliases: [Seedance 1.0]
     vendor: ByteDance
     first_seen: "2026-01-01"
+  - name: Veo 3.1
+    aliases: [Veo3.1, "Google Veo 3.1"]
+    vendor: Google
+    first_seen: "2026-01-01"
+    note: "单次约 8 秒，可多轮延长；日期为估计"
   - name: Veo 3
     aliases: [Veo3, "Google Veo 3"]
     vendor: Google
@@ -73,6 +127,16 @@ world:
     first_seen: "2025-08-01"
 
 image:
+  - name: Midjourney V9
+    aliases: [MJ V9, Midjourney 9, Midjourney-V9]
+    vendor: Midjourney
+    first_seen: "2026-12-09"
+    note: "实时预览、4K 放大、新编辑模型与 thinking 模式"
+  - name: FLUX 3.1 Image
+    aliases: [FLUX3.1 Image, "Flux 3.1 Image", "FLUX 3.1"]
+    vendor: Black Forest Labs
+    first_seen: "2026-12-03"
+    note: "约 3 秒出图；fast / quality 双模式"
   - name: GPT Image 2.6
     aliases: [GPT-Image-2.6, Images 2.6, "gpt-image-2.6"]
     vendor: OpenAI
@@ -97,8 +161,13 @@ image:
     aliases: [H3-Image, H3 Image]
     vendor: MiniMax
     first_seen: "2026-11-11"
+  - name: Nano Banana 3
+    aliases: [NanoBanana 3, "Nano Banana 3.0", nano-banana-3]
+    vendor: Google
+    first_seen: "2026-12-08"
+    note: "Google 官方宣布；图层/对象/hex/字体控制，多轮编辑更稳"
   - name: Nano Banana 2.1
-    aliases: [NanoBanana 2.1, "Nano Banana"]
+    aliases: [NanoBanana 2.1, "Nano Banana 2", "Nano Banana 2.0"]
     vendor: Google
     first_seen: "2026-09-01"
   - name: FLUX 3

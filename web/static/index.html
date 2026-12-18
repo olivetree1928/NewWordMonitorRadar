@@ -61,6 +61,8 @@
     <div class="meta" id="metaBar">
       <span class="pill" id="scanDate">—</span>
       <span class="pill muted" id="scanSource">—</span>
+      <button type="button" class="btn" id="btnRefresh" title="重新读取最新数据">刷新</button>
+      <button type="button" class="btn primary" id="btnScan" title="重新抓取监控站点 sitemap，并发现新模型词">重新扫描</button>
     </div>
   </header>
 
@@ -99,16 +101,25 @@
       <div class="grid" id="newGrid"></div>
     </section>
 
+    <section class="block" id="discoverBlock">
+      <div class="block-head">
+        <h2>站点发现的模型页</h2>
+        <p id="discoverNote">来自监控站点 sitemap：站点上线了、但基线里还没有的模型名</p>
+      </div>
+      <div class="grid" id="discoverGrid"></div>
+      <p class="scan-status" id="scanStatus"></p>
+    </section>
+
     <section class="tabs-wrap">
       <div class="tabs" role="tablist">
-        <button class="tab active" data-cat="video" role="tab">视频模型</button>
+        <button class="tab" data-cat="video" role="tab">视频模型</button>
         <button class="tab" data-cat="image" role="tab">图片模型</button>
         <button class="tab" data-cat="world" role="tab">世界模型</button>
-        <button class="tab" data-cat="all" role="tab">全部基线</button>
+        <button class="tab active" data-cat="all" role="tab">全部基线</button>
       </div>
       <div class="block-head tight">
-        <h2 id="catTitle">视频模型</h2>
-        <p id="catDesc">近月发布与在役主流视频生成模型</p>
+        <h2 id="catTitle">全部基线</h2>
+        <p id="catDesc">known_models 中的完整词表</p>
       </div>
       <div class="list" id="modelList"></div>
     </section>

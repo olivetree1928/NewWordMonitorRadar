@@ -22,6 +22,7 @@
 | **GPT Image 2.6**（Flare / Sunburst） | OpenAI | 2026-11-04 |
 | **Seedream 5.5** | 字节 Seed | 2026-11-09 |
 | **MiniMax H3-Image** | MiniMax（开源权重） | 2026-11-11 |
+| **Nano Banana 3** | Google | 2026-12-08 |
 | Nano Banana 2.1 | Google | 既有 |
 | FLUX 3 / FLUX 3 Klein | Black Forest Labs | 既有 |
 

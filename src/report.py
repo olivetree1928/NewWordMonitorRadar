@@ -151,6 +151,7 @@ def baseline_from_known(known: dict) -> list[dict[str, Any]]:
                     "vendor": item.get("vendor"),
                     "first_seen": item.get("first_seen"),
                     "note": item.get("note"),
+                    "aliases": item.get("aliases") or [],
                 }
             )
     # 按 first_seen 倒序，方便看「最新」

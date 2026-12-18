@@ -420,3 +420,21 @@ body {
   .row-item { grid-template-columns: 1fr; }
   .row-item .when { justify-self: start; }
 }
+.btn.primary {
+  border-color: rgba(61, 255, 168, 0.45);
+  background: rgba(61, 255, 168, 0.12);
+  color: var(--accent);
+}
+.scan-status {
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+.card .tag.new-badge {
+  color: #0b0f0d;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.more-wrap { margin-top: 0.9rem; text-align: center; }

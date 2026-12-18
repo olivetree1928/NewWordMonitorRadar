@@ -5,6 +5,9 @@ vendors:
   - handle: OpenAI
     name: OpenAI
     tags: [vendor, image, video]
+  - handle: Google
+    name: Google
+    tags: [vendor, image]
   - handle: GoogleDeepMind
     name: Google DeepMind
     tags: [vendor, video, world]

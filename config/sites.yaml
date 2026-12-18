@@ -19,3 +19,24 @@ sites:
     sitemap_url: https://pollo.ai/sitemap.xml
     primary_locale_only: true
     enabled: true
+  - id: mediaio
+    name: Media.io
+    home_url: https://www.media.io/
+    sitemap_url: https://www.media.io/sitemap.xml
+    enabled: true
+  - id: openart
+    name: OpenArt
+    home_url: https://openart.ai/
+    sitemap_url: https://openart.ai/sitemap_index.xml
+    # 索引里还有 ar/de/ja 等分片，只跟英文
+    child_include: "-en-"
+    primary_locale_only: true
+    enabled: true
+  - id: yeri
+    name: Yeri
+    home_url: https://yeri.ai/
+    # 主 sitemap.xml 是 730 个图片分片；页面新词看 sitemap-pages.xml
+    sitemap_url: https://yeri.ai/sitemap-pages.xml
+    proxy_prefix: https://r.jina.ai/
+    primary_locale_only: true
+    enabled: true

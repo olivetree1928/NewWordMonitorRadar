@@ -1,7 +1,7 @@
 const CAT_META = {
-  video: { title: "视频模型", desc: "近月发布与在役主流视频生成模型" },
-  image: { title: "图片模型", desc: "近月发布与在役主流图片生成模型" },
-  world: { title: "世界模型", desc: "可交互世界 / 实时仿真类模型" },
+  video: { title: "视频模型", desc: "基线中的全部视频生成模型" },
+  image: { title: "图片模型", desc: "基线中的全部图片生成模型" },
+  world: { title: "世界模型", desc: "基线中的全部世界 / 仿真类模型" },
   all: { title: "全部基线", desc: "known_models 中的完整词表" },
 };
 
@@ -15,25 +15,133 @@ const CAT_LABEL = {
 
 let state = {
   data: null,
-  cat: "video",
+  cat: "all",
+  showAllDiscovered: false,
 };
 
-async function boot() {
-  const res = await fetch("/api/latest");
+async function loadData() {
+  const res = await fetch("/api/latest", { cache: "no-store" });
   if (res.status === 401) {
     location.href = "/login?next=" + encodeURIComponent("/");
-    return;
+    return false;
   }
   if (!res.ok) {
     document.getElementById("newGrid").innerHTML =
       `<div class="empty">加载失败：${res.status}。请先运行 python main.py --seed-only</div>`;
-    return;
+    return false;
   }
   state.data = await res.json();
   renderMeta();
   renderNew();
+  renderDiscovered();
   renderList();
+  return true;
+}
+
+async function boot() {
+  if (!(await loadData())) return;
   bindTabs();
+  bindActions();
+}
+
+function setStatus(msg) {
+  const el = document.getElementById("scanStatus");
+  if (el) el.textContent = msg || "";
+}
+
+function bindActions() {
+  const btnRefresh = document.getElementById("btnRefresh");
+  const btnScan = document.getElementById("btnScan");
+  btnRefresh?.addEventListener("click", async () => {
+    btnRefresh.disabled = true;
+    await loadData();
+    setStatus(`已刷新 ${new Date().toLocaleTimeString()}`);
+    btnRefresh.disabled = false;
+  });
+  btnScan?.addEventListener("click", async () => {
+    btnScan.disabled = true;
+    btnRefresh.disabled = true;
+    const label = btnScan.textContent;
+    try {
+      let ids = [];
+      try {
+        const r = await fetch("/api/sites/latest", { cache: "no-store" });
+        if (r.ok) ids = ((await r.json()).sites || []).map((s) => ({ id: s.id, name: s.name }));
+      } catch {}
+      for (let i = 0; i < ids.length; i++) {
+        btnScan.textContent = `扫描站点 ${i + 1}/${ids.length}`;
+        setStatus(`正在抓取 ${ids[i].name} 的 sitemap…`);
+        try {
+          await fetch(`/api/sites/scan?site=${encodeURIComponent(ids[i].id)}`, { method: "POST" });
+        } catch {}
+      }
+      btnScan.textContent = "分析模型词…";
+      setStatus("正在对比已知基线…");
+      let msg = "";
+      try {
+        const r = await fetch("/api/models/scan", { method: "POST" });
+        if (r.ok) {
+          const j = await r.json();
+          msg = `完成：发现 ${j.total} 个未收录模型页，其中新增 ${j.new_count} 个`;
+        } else {
+          msg = "站点已扫描（本环境不支持模型发现）";
+        }
+      } catch {
+        msg = "站点已扫描";
+      }
+      await loadData();
+      setStatus(`${msg} · ${new Date().toLocaleTimeString()}`);
+    } finally {
+      btnScan.textContent = label;
+      btnScan.disabled = false;
+      btnRefresh.disabled = false;
+    }
+  });
+}
+
+function renderDiscovered() {
+  const block = document.getElementById("discoverBlock");
+  const grid = document.getElementById("discoverGrid");
+  const d = state.data.discovered;
+  if (!d || !(d.candidates || []).length) {
+    grid.innerHTML = `<div class="empty">${
+      d ? "暂无未收录的模型页" : "尚未扫描。点右上角「重新扫描」，从监控站点 sitemap 里发现新模型词。"
+    }</div>`;
+    return;
+  }
+  document.getElementById("discoverNote").textContent =
+    `共 ${d.total} 个未收录 · 新增 ${d.new_count} 个 · 最近分析 ${d.scanned_at || ""}`;
+  const all = d.candidates;
+  const items = state.showAllDiscovered ? all : all.slice(0, 18);
+  grid.innerHTML = items
+    .map((c, i) => {
+      const u = (c.urls || [])[0];
+      const link = u
+        ? `<a href="${escapeAttr(u.url)}" target="_blank" rel="noopener">${escapeHtml(u.site)} 页面</a>`
+        : "";
+      return `
+        <article class="card" style="animation-delay:${i * 25}ms">
+          <p class="name">${escapeHtml(c.name)}</p>
+          <div class="row">
+            ${c.is_new ? `<span class="tag new-badge">NEW</span>` : ""}
+            <span class="tag">${escapeHtml((c.sites || []).join(" / "))}</span>
+          </div>
+          <p class="src">${link}</p>
+        </article>`;
+    })
+    .join("");
+  if (all.length > 18) {
+    grid.insertAdjacentHTML(
+      "beforeend",
+      `<div class="more-wrap" style="grid-column:1/-1"><button type="button" class="btn" id="btnMoreDisc">${
+        state.showAllDiscovered ? "收起" : `显示全部 ${all.length} 个`
+      }</button></div>`
+    );
+    document.getElementById("btnMoreDisc").addEventListener("click", () => {
+      state.showAllDiscovered = !state.showAllDiscovered;
+      renderDiscovered();
+    });
+  }
 }
 
 function renderMeta() {
@@ -59,9 +167,11 @@ function renderNew() {
   grid.innerHTML = terms
     .map((t, i) => {
       const cat = t.category || "unknown";
+      const isTweet = /x\.com|twitter\.com/.test(t.tweet_url || "");
       const link = t.tweet_url
-        ? `<a href="${escapeAttr(t.tweet_url)}" target="_blank" rel="noopener">查看推文</a>`
+        ? `<a href="${escapeAttr(t.tweet_url)}" target="_blank" rel="noopener">${isTweet ? "查看推文" : "查看来源"}</a>`
         : "";
+      const who = t.source_label ? escapeHtml(t.source_label) : `@${escapeHtml(t.source_handle || "—")}`;
       return `
         <article class="card" style="animation-delay:${i * 40}ms">
           <p class="name">${escapeHtml(t.name)}</p>
@@ -69,7 +179,7 @@ function renderNew() {
             <span class="tag ${cat}">${CAT_LABEL[cat] || cat}</span>
             <span class="tag ${t.confidence === "high" ? "high" : ""}">${escapeHtml(t.confidence || "")}</span>
           </div>
-          <p class="src">@${escapeHtml(t.source_handle || "—")} ${link}</p>
+          <p class="src">${who} ${link}</p>
         </article>`;
     })
     .join("");
@@ -77,11 +187,9 @@ function renderNew() {
 
 function filteredModels() {
   const baseline = state.data.baseline_snapshot || [];
-  const hot = state.data.hot_baseline || [];
   if (state.cat === "all") return baseline;
   if (state.cat === "video" || state.cat === "image" || state.cat === "world") {
-    const pool = hot.length ? hot : baseline;
-    return pool.filter((m) => m.category === state.cat);
+    return baseline.filter((m) => m.category === state.cat);
   }
   return baseline;
 }

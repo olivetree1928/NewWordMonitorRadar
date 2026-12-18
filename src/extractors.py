@@ -170,8 +170,16 @@ def is_new_term(name: str, known_names: set[str]) -> bool:
     n = name.lower().strip()
     if n in known_names:
         return False
-    # 宽松包含：已知「Kling 4.0」则「Kling 4.0 Omni」不算全新品类时可按需调整
+    # 宽松包含：已知「Kling 4.0」则「Kling 4.0 Omni」可视为同系扩展
+    # 但短名「Nano Banana」不能吞掉带新版本号的「Nano Banana 3」
     for known in known_names:
-        if n == known or n.startswith(known + " ") or known.startswith(n + " "):
+        if n == known:
+            return False
+        if known.startswith(n + " "):
+            return False
+        if n.startswith(known + " "):
+            rest = n[len(known) + 1 :]
+            if re.match(r"^v?\d", rest, re.I):
+                return True
             return False
     return True

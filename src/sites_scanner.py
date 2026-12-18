@@ -75,34 +75,62 @@ def _local(tag: str) -> str:
     return tag
 
 
-def _fetch(url: str) -> str:
+def _fetch(url: str, proxy_prefix: str = "") -> str:
     agents = [
-        UA,
         "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        UA,
     ]
+    try:
+        parsed = urlparse(url)
+        origin = f"{parsed.scheme}://{parsed.netloc}/" if parsed.netloc else ""
+    except Exception:  # noqa: BLE001
+        origin = ""
+    proxied = f"{proxy_prefix.rstrip('/')}/{url}" if proxy_prefix else ""
+    candidates = [proxied, url] if proxied else [url, f"https://r.jina.ai/{url}"]
     last = None
-    for agent in agents:
-        r = requests.get(
-            url,
-            headers={"User-Agent": agent, "Accept": "application/xml,text/xml,*/*"},
-            timeout=90,
-        )
-        last = r
-        if r.status_code in (403, 429, 503):
+    for candidate in candidates:
+        if not candidate:
             continue
-        r.raise_for_status()
-        return r.text
+        for agent in agents:
+            headers = {
+                "User-Agent": agent,
+                "Accept": "application/xml,text/xml,*/*",
+                "Accept-Language": "en-US,en;q=0.9",
+            }
+            if origin:
+                headers["Referer"] = origin
+            if "r.jina.ai" in candidate:
+                headers["X-Return-Format"] = "text"
+            r = requests.get(
+                candidate,
+                headers=headers,
+                timeout=90,
+            )
+            last = r
+            if r.status_code in (403, 429, 503):
+                continue
+            if r.status_code >= 400:
+                continue
+            if "<loc" in r.text or "http" in r.text:
+                return r.text
     if last is not None:
         last.raise_for_status()
     raise RuntimeError(f"拉取失败: {url}")
 
 
-def _collect(sitemap_url: str, depth: int = 0, seen: set[str] | None = None) -> list[dict[str, str]]:
+def _collect(
+    sitemap_url: str,
+    depth: int = 0,
+    seen: set[str] | None = None,
+    child_include: str = "",
+    proxy_prefix: str = "",
+) -> list[dict[str, str]]:
     seen = seen if seen is not None else set()
     if depth > 3 or sitemap_url in seen:
         return []
     seen.add(sitemap_url)
-    xml = _fetch(sitemap_url)
+    xml = _fetch(sitemap_url, proxy_prefix=proxy_prefix if depth == 0 else "")
     root = ET.fromstring(xml)
     kind = _local(root.tag).lower()
     out: list[dict[str, str]] = []
@@ -117,12 +145,12 @@ def _collect(sitemap_url: str, depth: int = 0, seen: set[str] | None = None) -> 
                 if _local(child.tag).lower() == "loc" and child.text:
                     loc = child.text.strip()
                     break
-            if loc:
+            if loc and (not child_include or child_include in loc):
                 children.append(loc)
             if len(children) >= MAX_CHILD:
                 break
         for child in children:
-            out.extend(_collect(child, depth + 1, seen))
+            out.extend(_collect(child, depth + 1, seen, child_include, proxy_prefix))
             if len(out) >= MAX_URLS:
                 return out[:MAX_URLS]
         return out[:MAX_URLS]
@@ -268,7 +296,11 @@ def run_sites_scan(site_ids: list[str] | None = None, notify: bool = True) -> di
         sid = str(site.get("id") or "")
         name = str(site.get("name") or sid)
         try:
-            entries = _collect(str(site["sitemap_url"]))
+            entries = _collect(
+                str(site["sitemap_url"]),
+                child_include=str(site.get("child_include") or ""),
+                proxy_prefix=str(site.get("proxy_prefix") or ""),
+            )
             urls = list(dict.fromkeys(e["loc"] for e in entries))
             if site.get("primary_locale_only"):
                 urls = [u for u in urls if not has_locale_prefix(u)]
@@ -310,19 +342,21 @@ def run_sites_scan(site_ids: list[str] | None = None, notify: bool = True) -> di
                 }
             )
         except Exception as exc:  # noqa: BLE001
+            baseline = load_baseline(sid)
             site_summaries.append(
                 {
                     "id": sid,
                     "name": name,
                     "home_url": site.get("home_url"),
                     "sitemap_url": site.get("sitemap_url"),
-                    "url_count": 0,
-                    "baseline_count": 0,
+                    "url_count": len(baseline),
+                    "baseline_count": len(baseline),
                     "new_count": 0,
                     "first_run": False,
                     "error": str(exc),
                 }
             )
+            url_total += len(baseline)
 
     if new_items:
         seen = {x["url"] for x in new_items}

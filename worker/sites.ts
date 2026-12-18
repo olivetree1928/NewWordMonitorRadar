@@ -5,6 +5,10 @@ export type SiteConfig = {
   sitemap_url: string;
   /** 忽略 /zh/ /ja/ 等多语言路径，只保留主站页 */
   primary_locale_only?: boolean;
+  /** sitemap index 里只跟文件名包含该片段的子地图，例如 "-en-" */
+  child_include?: string;
+  /** 直连被拦时优先走可读代理，例如 https://r.jina.ai/ */
+  proxy_prefix?: string;
   enabled?: boolean;
 };
 
@@ -46,6 +50,32 @@ export const DEFAULT_SITES: SiteConfig[] = [
     name: "Pollo",
     home_url: "https://pollo.ai/",
     sitemap_url: "https://pollo.ai/sitemap.xml",
+    primary_locale_only: true,
+    enabled: true,
+  },
+  {
+    id: "mediaio",
+    name: "Media.io",
+    home_url: "https://www.media.io/",
+    sitemap_url: "https://www.media.io/sitemap.xml",
+    enabled: true,
+  },
+  {
+    id: "openart",
+    name: "OpenArt",
+    home_url: "https://openart.ai/",
+    sitemap_url: "https://openart.ai/sitemap_index.xml",
+    child_include: "-en-",
+    primary_locale_only: true,
+    enabled: true,
+  },
+  {
+    id: "yeri",
+    name: "Yeri",
+    home_url: "https://yeri.ai/",
+    sitemap_url: "https://yeri.ai/sitemap-pages.xml",
+    // Cloudflare Worker 直连常被 403/429，优先经 Jina 拉 XML
+    proxy_prefix: "https://r.jina.ai/",
     primary_locale_only: true,
     enabled: true,
   },
@@ -104,26 +134,55 @@ export function keywordFromUrl(url: string): { path: string; keyword: string } {
 }
 
 const FETCH_UAS = [
-  UA,
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  UA,
 ];
 
-async function fetchText(url: string): Promise<string> {
+async function fetchText(url: string, proxyPrefix = ""): Promise<string> {
   let lastStatus = 0;
-  for (const agent of FETCH_UAS) {
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": agent,
-        Accept: "application/xml,text/xml,text/plain,*/*",
-      },
-      redirect: "follow",
-    });
-    lastStatus = res.status;
-    if (res.status === 403 || res.status === 429 || res.status === 503) continue;
-    if (!res.ok) throw new Error(`拉取失败 HTTP ${res.status}: ${url}`);
-    return await res.text();
+  let lastErr = "";
+  let origin = "";
+  try {
+    origin = new URL(url).origin + "/";
+  } catch {
+    origin = "";
   }
-  throw new Error(`拉取失败 HTTP ${lastStatus}: ${url}`);
+  const proxied = proxyPrefix ? `${proxyPrefix.replace(/\/?$/, "/")}${url}` : "";
+  const allOrigins = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  const candidates = proxied
+    ? [proxied, allOrigins, url]
+    : [url, `https://r.jina.ai/${url}`, allOrigins];
+  for (const candidate of candidates) {
+    for (const agent of FETCH_UAS) {
+      try {
+        const res = await fetch(candidate, {
+          headers: {
+            "User-Agent": agent,
+            Accept: "application/xml,text/xml,text/plain,*/*",
+            "Accept-Language": "en-US,en;q=0.9",
+            ...(origin ? { Referer: origin } : {}),
+            ...(candidate.includes("r.jina.ai") ? { "X-Return-Format": "text" } : {}),
+          },
+          redirect: "follow",
+        });
+        lastStatus = res.status;
+        if (res.status === 403 || res.status === 429 || res.status === 503) continue;
+        if (!res.ok) {
+          lastErr = `HTTP ${res.status}`;
+          continue;
+        }
+        const text = await res.text();
+        if (text.includes("<loc") || text.includes("&lt;loc") || /https?:\/\/\S+/i.test(text)) {
+          return text;
+        }
+        lastErr = "empty sitemap body";
+      } catch (e) {
+        lastErr = e instanceof Error ? e.message : String(e);
+      }
+    }
+  }
+  throw new Error(`拉取失败 HTTP ${lastStatus}${lastErr ? ` (${lastErr})` : ""}: ${url}`);
 }
 
 function extractLocs(xml: string): string[] {
@@ -158,20 +217,26 @@ function extractUrlEntries(xml: string): { loc: string; lastmod: string }[] {
 async function collectSitemapUrls(
   sitemapUrl: string,
   depth = 0,
-  seen = new Set<string>()
+  seen = new Set<string>(),
+  childInclude = "",
+  proxyPrefix = ""
 ): Promise<{ loc: string; lastmod: string }[]> {
   if (depth > 3) return [];
   if (seen.has(sitemapUrl)) return [];
   seen.add(sitemapUrl);
 
-  const xml = await fetchText(sitemapUrl);
+  const xml = await fetchText(sitemapUrl, depth === 0 ? proxyPrefix : "");
   const isIndex = /<sitemapindex[\s>]/i.test(xml);
 
   if (isIndex) {
-    const childLocs = extractLocs(xml).slice(0, MAX_CHILD_SITEMAPS);
+    let childLocs = extractLocs(xml);
+    if (childInclude) {
+      childLocs = childLocs.filter((u) => u.includes(childInclude));
+    }
+    childLocs = childLocs.slice(0, MAX_CHILD_SITEMAPS);
     const all: { loc: string; lastmod: string }[] = [];
     for (const child of childLocs) {
-      const part = await collectSitemapUrls(child, depth + 1, seen);
+      const part = await collectSitemapUrls(child, depth + 1, seen, childInclude, proxyPrefix);
       for (const row of part) {
         all.push(row);
         if (all.length >= MAX_URLS_PER_SITE) return all;
@@ -189,7 +254,7 @@ async function collectSitemapUrls(
   return extractUrlEntries(xml).slice(0, MAX_URLS_PER_SITE);
 }
 
-async function loadBaseline(kv: KVNamespace | undefined, siteId: string): Promise<Set<string>> {
+export async function loadBaseline(kv: KVNamespace | undefined, siteId: string): Promise<Set<string>> {
   if (!kv) return new Set();
   const raw = await kv.get(`baseline:${siteId}`);
   if (!raw) return new Set();
@@ -307,7 +372,13 @@ export async function scanSitesLive(
 
   for (const site of sites) {
     try {
-      const entries = await collectSitemapUrls(site.sitemap_url);
+      const entries = await collectSitemapUrls(
+        site.sitemap_url,
+        0,
+        new Set(),
+        site.child_include || "",
+        site.proxy_prefix || ""
+      );
       let urls = [...new Set(entries.map((e) => e.loc))];
       if (site.primary_locale_only) {
         urls = urls.filter((u) => !hasLocalePrefix(u));
@@ -354,17 +425,19 @@ export async function scanSitesLive(
         error: null,
       });
     } catch (e) {
+      const baseline = await loadBaseline(kv, site.id);
       siteSummaries.push({
         id: site.id,
         name: site.name,
         home_url: site.home_url,
         sitemap_url: site.sitemap_url,
-        url_count: 0,
-        baseline_count: 0,
+        url_count: baseline.size,
+        baseline_count: baseline.size,
         new_count: 0,
         first_run: false,
         error: e instanceof Error ? e.message : String(e),
       });
+      urlTotal += baseline.size;
     }
   }
 

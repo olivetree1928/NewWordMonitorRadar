@@ -7,6 +7,7 @@ import {
   verifySession,
 } from "./auth";
 import { scanRedditLive } from "./reddit";
+import { loadModelsLatest, scanModelsFromBaselines } from "./models";
 import { listSitePages, loadSitesLatest, scanSitesLive } from "./sites";
 import { scanToolifyLive } from "./toolify";
 import { scanWebCafeLive } from "./webcafe";
@@ -360,9 +361,11 @@ async function scanTikTokLive(): Promise<Record<string, unknown>> {
 export default {
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
-      scanSitesLive(env, { persist: true, notify: true, trigger: "cron" }).catch((err) => {
-        console.error("sites cron failed", err);
-      })
+      scanSitesLive(env, { persist: true, notify: true, trigger: "cron" })
+        .then(() => scanModelsFromBaselines(env, "https://trendmonitor.blog", { notify: true }))
+        .catch((err) => {
+          console.error("sites cron failed", err);
+        })
     );
   },
 
@@ -456,7 +459,8 @@ export default {
         unknown
       > | null;
       if (!raw) return json({ error: "no model report" }, 404);
-      return json(enrichModelReport(raw));
+      const discovered = await loadModelsLatest(env);
+      return json({ ...enrichModelReport(raw), discovered });
     }
 
     if (pathname.startsWith("/api/report/")) {
@@ -552,6 +556,14 @@ export default {
       const raw = await loadSitesLatest(env, cached);
       if (!raw) return json({ error: "no sites cache" }, 404);
       return json(raw);
+    }
+
+    if (pathname === "/api/models/scan" && request.method === "POST") {
+      try {
+        return json(await scanModelsFromBaselines(env, url.origin, { notify: true }));
+      } catch (e) {
+        return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+      }
     }
 
     if (pathname === "/api/sites/scan" && request.method === "POST") {

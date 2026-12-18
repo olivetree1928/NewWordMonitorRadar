@@ -1,0 +1,618 @@
+{
+  "date": "2026-12-18",
+  "meta": {
+    "scanned_at": "2026-12-18T03:00:00Z",
+    "source": "web_search_seed",
+    "account_count": 38,
+    "tweet_count": 0,
+    "lookback_days": 5,
+    "note": "补录 12/14-12/16 新发布视频模型（Seedance 2.6 / Muse Video 2 / PixVerse V7 / Kling 4.5 Preview）"
+  },
+  "new_terms": [
+    {
+      "name": "Seedance 2.6",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "TechNode / Caixin",
+      "tweet_id": "",
+      "tweet_url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/",
+      "tweet_text": "ByteDance 在火山引擎 FORCE 大会发布 Seedance 2.6：旗舰支持原生 4K，可编辑/延长已有片段",
+      "created_at": "2026-12-16T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "Seedance 2.6 Flash",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "TechNode",
+      "tweet_id": "",
+      "tweet_url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/",
+      "tweet_text": "Seedance 2.6 Flash：720p/1080p 快速版",
+      "created_at": "2026-12-16T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "Muse Video 2",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "eroq",
+      "tweet_id": "",
+      "tweet_url": "https://eroq.ai/blog/new-ai-video-models-december-2026",
+      "tweet_text": "Meta 首个通用视频模型 Muse Video 2：4-30 秒，720p，支持图/视频/声音参考",
+      "created_at": "2026-12-16T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "PixVerse V7",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "People's Daily",
+      "tweet_id": "",
+      "tweet_url": "https://en.people.cn/n3/2026/1218/c90000-20530770.html",
+      "tweet_text": "PixVerse V7：单次最长 60 秒（beta）",
+      "created_at": "2026-12-15T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "Kling 4.5 Preview",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "TechNode",
+      "tweet_id": "",
+      "tweet_url": "https://technode.com/2026/12/15/kling-launches-4-5-preview-with-45-second-videos-and-lower-cost-draft-mode/",
+      "tweet_text": "Kling 4.5 Preview：单次最长 45 秒，480p Draft Mode",
+      "created_at": "2026-12-14T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    }
+  ],
+  "all_extracted": [
+    {
+      "name": "Seedance 2.6",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "TechNode / Caixin",
+      "tweet_id": "",
+      "tweet_url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/",
+      "tweet_text": "ByteDance 在火山引擎 FORCE 大会发布 Seedance 2.6：旗舰支持原生 4K，可编辑/延长已有片段",
+      "created_at": "2026-12-16T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "Seedance 2.6 Flash",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "TechNode",
+      "tweet_id": "",
+      "tweet_url": "https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/",
+      "tweet_text": "Seedance 2.6 Flash：720p/1080p 快速版",
+      "created_at": "2026-12-16T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "Muse Video 2",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "eroq",
+      "tweet_id": "",
+      "tweet_url": "https://eroq.ai/blog/new-ai-video-models-december-2026",
+      "tweet_text": "Meta 首个通用视频模型 Muse Video 2：4-30 秒，720p，支持图/视频/声音参考",
+      "created_at": "2026-12-16T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "PixVerse V7",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "People's Daily",
+      "tweet_id": "",
+      "tweet_url": "https://en.people.cn/n3/2026/1218/c90000-20530770.html",
+      "tweet_text": "PixVerse V7：单次最长 60 秒（beta）",
+      "created_at": "2026-12-15T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    },
+    {
+      "name": "Kling 4.5 Preview",
+      "category": "video",
+      "source_handle": "",
+      "source_label": "TechNode",
+      "tweet_id": "",
+      "tweet_url": "https://technode.com/2026/12/15/kling-launches-4-5-preview-with-45-second-videos-and-lower-cost-draft-mode/",
+      "tweet_text": "Kling 4.5 Preview：单次最长 45 秒，480p Draft Mode",
+      "created_at": "2026-12-14T00:00:00Z",
+      "confidence": "high",
+      "tags": []
+    }
+  ],
+  "baseline_snapshot": [
+    {
+      "name": "Seedance 2.6",
+      "category": "video",
+      "vendor": "ByteDance",
+      "first_seen": "2026-12-16",
+      "note": "火山引擎 FORCE 大会发布；旗舰支持原生 4K，可编辑/延长已有片段；API 待开放",
+      "aliases": [
+        "Seedance2.6",
+        "Seedance-2.6",
+        "Seedance 2.6 Flagship",
+        "dreamina-seedance-2-6"
+      ]
+    },
+    {
+      "name": "Seedance 2.6 Flash",
+      "category": "video",
+      "vendor": "ByteDance",
+      "first_seen": "2026-12-16",
+      "note": "720p/1080p 快速版",
+      "aliases": [
+        "Seedance2.6 Flash",
+        "dreamina-seedance-2-6-flash"
+      ]
+    },
+    {
+      "name": "Muse Video 2",
+      "category": "video",
+      "vendor": "Meta",
+      "first_seen": "2026-12-16",
+      "note": null,
+      "aliases": [
+        "MuseVideo 2",
+        "Muse-Video-2"
+      ]
+    },
+    {
+      "name": "PixVerse V7",
+      "category": "video",
+      "vendor": "PixVerse (AISphere)",
+      "first_seen": "2026-12-15",
+      "note": "单次最长 60 秒（beta）",
+      "aliases": [
+        "PixVerse7",
+        "PixVerse v7",
+        "Pixverse-V7"
+      ]
+    },
+    {
+      "name": "Kling 4.5 Preview",
+      "category": "video",
+      "vendor": "Kuaishou",
+      "first_seen": "2026-12-14",
+      "note": "单次最长 45 秒，带 480p Draft Mode",
+      "aliases": [
+        "Kling4.5 Preview",
+        "Kling 4.5",
+        "Kling-4.5"
+      ]
+    },
+    {
+      "name": "HappyWan Prime",
+      "category": "video",
+      "vendor": "Alibaba",
+      "first_seen": "2026-12-09",
+      "note": null,
+      "aliases": [
+        "HappyWan-Prime"
+      ]
+    },
+    {
+      "name": "FLUX 3.1 Video",
+      "category": "video",
+      "vendor": "Black Forest Labs",
+      "first_seen": "2026-12-09",
+      "note": null,
+      "aliases": [
+        "FLUX3.1 Video",
+        "Flux 3.1 Video"
+      ]
+    },
+    {
+      "name": "Midjourney V9",
+      "category": "image",
+      "vendor": "Midjourney",
+      "first_seen": "2026-12-09",
+      "note": "实时预览、4K 放大、新编辑模型与 thinking 模式",
+      "aliases": [
+        "MJ V9",
+        "Midjourney 9",
+        "Midjourney-V9"
+      ]
+    },
+    {
+      "name": "Nano Banana 3",
+      "category": "image",
+      "vendor": "Google",
+      "first_seen": "2026-12-08",
+      "note": "Google 官方宣布；图层/对象/hex/字体控制，多轮编辑更稳",
+      "aliases": [
+        "NanoBanana 3",
+        "Nano Banana 3.0",
+        "nano-banana-3"
+      ]
+    },
+    {
+      "name": "HappyWan",
+      "category": "video",
+      "vendor": "Alibaba",
+      "first_seen": "2026-12-07",
+      "note": "单次 45 秒；70 个多模态参考",
+      "aliases": [
+        "Happy Wan",
+        "Wan HappyWan"
+      ]
+    },
+    {
+      "name": "FLUX 3.1 Image",
+      "category": "image",
+      "vendor": "Black Forest Labs",
+      "first_seen": "2026-12-03",
+      "note": "约 3 秒出图；fast / quality 双模式",
+      "aliases": [
+        "FLUX3.1 Image",
+        "Flux 3.1 Image",
+        "FLUX 3.1"
+      ]
+    },
+    {
+      "name": "MAGI-2",
+      "category": "video",
+      "vendor": "Sand.ai",
+      "first_seen": "2026-11-25",
+      "note": null,
+      "aliases": [
+        "MAGI 2",
+        "Magi2"
+      ]
+    },
+    {
+      "name": "Genie 4",
+      "category": "world",
+      "vendor": "Google DeepMind",
+      "first_seen": "2026-11-18",
+      "note": "宣布 2026-10-27；Project Genie 上线 11-18；Gemini API GA 11-19",
+      "aliases": [
+        "genie-4",
+        "Genie4",
+        "Project Genie 4"
+      ]
+    },
+    {
+      "name": "Seedance 2.5 Flash",
+      "category": "video",
+      "vendor": "ByteDance",
+      "first_seen": "2026-11-15",
+      "note": null,
+      "aliases": [
+        "Seedance2.5 Flash"
+      ]
+    },
+    {
+      "name": "MiniMax H3-Image",
+      "category": "image",
+      "vendor": "MiniMax",
+      "first_seen": "2026-11-11",
+      "note": null,
+      "aliases": [
+        "H3-Image",
+        "H3 Image"
+      ]
+    },
+    {
+      "name": "Seedream 5.5",
+      "category": "image",
+      "vendor": "ByteDance Seed",
+      "first_seen": "2026-11-09",
+      "note": null,
+      "aliases": [
+        "Seedream5.5",
+        "Seedream 5"
+      ]
+    },
+    {
+      "name": "Gemini Omni 1.2 Flash",
+      "category": "video",
+      "vendor": "Google DeepMind",
+      "first_seen": "2026-11-05",
+      "note": null,
+      "aliases": [
+        "gemini-omni-1.2-flash",
+        "Omni 1.2 Flash",
+        "Gemini Omni 1.2"
+      ]
+    },
+    {
+      "name": "GPT Image 2.6",
+      "category": "image",
+      "vendor": "OpenAI",
+      "first_seen": "2026-11-04",
+      "note": null,
+      "aliases": [
+        "GPT-Image-2.6",
+        "Images 2.6",
+        "gpt-image-2.6"
+      ]
+    },
+    {
+      "name": "GPT Image 2.6 Flare",
+      "category": "image",
+      "vendor": "OpenAI",
+      "first_seen": "2026-11-04",
+      "note": null,
+      "aliases": [
+        "GPT-Image-2.6 Flare",
+        "Flare"
+      ]
+    },
+    {
+      "name": "GPT Image 2.6 Sunburst",
+      "category": "image",
+      "vendor": "OpenAI",
+      "first_seen": "2026-11-04",
+      "note": null,
+      "aliases": [
+        "GPT-Image-2.6 Sunburst",
+        "Sunburst"
+      ]
+    },
+    {
+      "name": "Pika H3 Flex",
+      "category": "video",
+      "vendor": "Pika",
+      "first_seen": "2026-10-29",
+      "note": null,
+      "aliases": [
+        "H3 Flex",
+        "Pika H3"
+      ]
+    },
+    {
+      "name": "FLUX 3 Max",
+      "category": "video",
+      "vendor": "fal / Black Forest Labs",
+      "first_seen": "2026-10-19",
+      "note": null,
+      "aliases": [
+        "FLUX3 Max",
+        "Flux 3 Max"
+      ]
+    },
+    {
+      "name": "Kling 4.0",
+      "category": "video",
+      "vendor": "Kuaishou",
+      "first_seen": "2026-10-15",
+      "note": null,
+      "aliases": [
+        "Kling4.0",
+        "Kling-4.0",
+        "Kling 4"
+      ]
+    },
+    {
+      "name": "Kling 4.0 Flash",
+      "category": "video",
+      "vendor": "Kuaishou",
+      "first_seen": "2026-10-15",
+      "note": null,
+      "aliases": [
+        "Kling4.0 Flash",
+        "Kling 4 Flash"
+      ]
+    },
+    {
+      "name": "Gemini Omni 1.1 Flash",
+      "category": "video",
+      "vendor": "Google DeepMind",
+      "first_seen": "2026-09-01",
+      "note": null,
+      "aliases": [
+        "gemini-omni-1.1-flash",
+        "Omni 1.1 Flash"
+      ]
+    },
+    {
+      "name": "MiniMax H3 MAX",
+      "category": "video",
+      "vendor": "MiniMax",
+      "first_seen": "2026-09-01",
+      "note": null,
+      "aliases": [
+        "H3 MAX",
+        "MiniMax H3"
+      ]
+    },
+    {
+      "name": "Nano Banana 2.1",
+      "category": "image",
+      "vendor": "Google",
+      "first_seen": "2026-09-01",
+      "note": null,
+      "aliases": [
+        "NanoBanana 2.1",
+        "Nano Banana 2",
+        "Nano Banana 2.0"
+      ]
+    },
+    {
+      "name": "FLUX 3 Klein",
+      "category": "image",
+      "vendor": "Black Forest Labs",
+      "first_seen": "2026-09-01",
+      "note": null,
+      "aliases": [
+        "FLUX3 Klein",
+        "Klein"
+      ]
+    },
+    {
+      "name": "Wan 3.0 Prime",
+      "category": "video",
+      "vendor": "Alibaba",
+      "first_seen": "2026-08-01",
+      "note": null,
+      "aliases": [
+        "Wan3.0 Prime",
+        "Wan 3.0"
+      ]
+    },
+    {
+      "name": "GPT Image 2.5",
+      "category": "image",
+      "vendor": "OpenAI",
+      "first_seen": "2026-08-01",
+      "note": null,
+      "aliases": [
+        "GPT-Image-2.5",
+        "Images 2.5"
+      ]
+    },
+    {
+      "name": "FLUX 3",
+      "category": "image",
+      "vendor": "Black Forest Labs",
+      "first_seen": "2026-08-01",
+      "note": null,
+      "aliases": [
+        "FLUX3",
+        "Flux 3"
+      ]
+    },
+    {
+      "name": "Seedance 2.5",
+      "category": "video",
+      "vendor": "ByteDance",
+      "first_seen": "2026-07-31",
+      "note": null,
+      "aliases": [
+        "Seedance2.5",
+        "Seedance-2.5"
+      ]
+    },
+    {
+      "name": "Grok Imagine",
+      "category": "video",
+      "vendor": "xAI",
+      "first_seen": "2026-01-01",
+      "note": null,
+      "aliases": [
+        "GrokImagine"
+      ]
+    },
+    {
+      "name": "Seedance",
+      "category": "video",
+      "vendor": "ByteDance",
+      "first_seen": "2026-01-01",
+      "note": null,
+      "aliases": [
+        "Seedance 1.0"
+      ]
+    },
+    {
+      "name": "Veo 3.1",
+      "category": "video",
+      "vendor": "Google",
+      "first_seen": "2026-01-01",
+      "note": "单次约 8 秒，可多轮延长；日期为估计",
+      "aliases": [
+        "Veo3.1",
+        "Google Veo 3.1"
+      ]
+    },
+    {
+      "name": "Runway Gen-4.5",
+      "category": "video",
+      "vendor": "Runway",
+      "first_seen": "2025-12-01",
+      "note": null,
+      "aliases": [
+        "Gen-4.5",
+        "Gen4.5",
+        "Runway Gen 4.5"
+      ]
+    },
+    {
+      "name": "Genie 3",
+      "category": "world",
+      "vendor": "Google DeepMind",
+      "first_seen": "2025-08-01",
+      "note": null,
+      "aliases": [
+        "Genie3",
+        "genie-3"
+      ]
+    },
+    {
+      "name": "Runway Gen-4 Turbo",
+      "category": "video",
+      "vendor": "Runway",
+      "first_seen": "2025-06-01",
+      "note": null,
+      "aliases": [
+        "Gen-4 Turbo",
+        "Gen4 Turbo"
+      ]
+    },
+    {
+      "name": "Veo 3",
+      "category": "video",
+      "vendor": "Google",
+      "first_seen": "2025-05-01",
+      "note": null,
+      "aliases": [
+        "Veo3",
+        "Google Veo 3"
+      ]
+    },
+    {
+      "name": "Midjourney V7",
+      "category": "image",
+      "vendor": "Midjourney",
+      "first_seen": "2025-04-01",
+      "note": null,
+      "aliases": [
+        "MJ V7",
+        "Midjourney 7"
+      ]
+    },
+    {
+      "name": "Ideogram 3.0",
+      "category": "image",
+      "vendor": "Ideogram",
+      "first_seen": "2025-03-01",
+      "note": null,
+      "aliases": [
+        "Ideogram3",
+        "Ideogram 3"
+      ]
+    },
+    {
+      "name": "Sora",
+      "category": "video",
+      "vendor": "OpenAI",
+      "first_seen": "2024-02-01",
+      "note": "API retired 2026-09-24",
+      "aliases": [
+        "Sora 2",
+        "Sora2"
+      ]
+    },
+    {
+      "name": "Firefly",
+      "category": "image",
+      "vendor": "Adobe",
+      "first_seen": "2023-03-01",
+      "note": null,
+      "aliases": [
+        "Adobe Firefly"
+      ]
+    }
+  ]
+}

@@ -13,6 +13,20 @@ const CAT_LABEL = {
   unknown: "未分类",
 };
 
+const SOURCE_LABEL = {
+  x_api: "X 扫描",
+  seed_baseline_only: "仅基线",
+  web_search_seed: "联网补录",
+  manual_seed_google_announce: "手动补录",
+};
+
+function fmtLocal(iso) {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return iso;
+  const p = (n) => String(n).padStart(2, "0");
+  return `${t.getMonth() + 1}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
+}
+
 let state = {
   data: null,
   cat: "all",
@@ -147,8 +161,14 @@ function renderDiscovered() {
 function renderMeta() {
   const d = state.data;
   const meta = d.meta || {};
-  document.getElementById("scanDate").textContent = `日报 ${d.date || "—"}`;
-  document.getElementById("scanSource").textContent = meta.source || "—";
+  const times = [meta.scanned_at, d.discovered && d.discovered.scanned_at].filter(Boolean);
+  const latest = times.sort().pop();
+  const scanEl = document.getElementById("scanDate");
+  scanEl.textContent = latest ? `更新 ${fmtLocal(latest)}` : `日报 ${d.date || "—"}`;
+  scanEl.title = `最近扫描 ${latest || "—"}（UTC）· 日报 ${d.date || "—"}`;
+  const srcEl = document.getElementById("scanSource");
+  srcEl.textContent = `${SOURCE_LABEL[meta.source] || meta.source || "—"} · 日报 ${d.date || "—"}`;
+  srcEl.title = meta.note || "";
   document.getElementById("statNew").textContent = (d.new_terms || []).length;
   document.getElementById("statHot").textContent = (d.hot_baseline || []).length;
   document.getElementById("statAccounts").textContent = meta.account_count ?? 0;

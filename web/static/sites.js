@@ -149,8 +149,8 @@ function renderCatalog() {
     .map((t, i) => `
       <article class="row-item tt catalog-row" style="animation-delay:${Math.min(i, 40) * 8}ms">
         <div>
-          <p class="title">${escapeHtml(t.keyword)}</p>
-          <p class="sub">${escapeHtml(t.path || "")}</p>
+          <p class="title">${escapeHtml(t.keyword)} ${t.is_new ? `<span class="badge-new">NEW</span>` : ""}</p>
+          <p class="sub">${escapeHtml(t.path || "")}${t.first_seen ? ` · 发现于 ${escapeHtml(t.first_seen)}` : ""}</p>
         </div>
         <div class="actions">
           <a href="${escapeAttr(t.url)}" target="_blank" rel="noopener">打开</a>

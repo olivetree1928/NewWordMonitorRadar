@@ -543,9 +543,20 @@ export async function listSitePages(
   const limit = Math.min(Math.max(opts.limit ?? 200, 1), 500);
   const offset = Math.max(opts.offset ?? 0, 0);
   const baseline = [...(await loadBaseline(env.SITES_KV, siteId))].sort();
+  // 监控以来发现的新页 → 置顶（按发现时间倒序），其余按路径字母序
+  const firstSeen = new Map<string, string>();
+  for (const h of await loadHistory(env.SITES_KV)) {
+    if (h.site_id === siteId && !firstSeen.has(h.url)) firstSeen.set(h.url, h.first_seen);
+  }
   const mapped = baseline.map((url) => {
     const { path, keyword } = keywordFromUrl(url);
-    return { url, path, keyword, site_id: site.id, site_name: site.name };
+    const fs = firstSeen.get(url) || "";
+    return { url, path, keyword, site_id: site.id, site_name: site.name, first_seen: fs, is_new: Boolean(fs) };
+  });
+  mapped.sort((a, b) => {
+    if (a.is_new !== b.is_new) return a.is_new ? -1 : 1;
+    if (a.is_new && a.first_seen !== b.first_seen) return a.first_seen < b.first_seen ? 1 : -1;
+    return 0;
   });
   const filtered = q
     ? mapped.filter((x) => `${x.keyword} ${x.path} ${x.url}`.toLowerCase().includes(q))
@@ -561,7 +572,7 @@ export async function listSitePages(
     limit,
     items: filtered.slice(offset, offset + limit),
     note: site.primary_locale_only
-      ? "已过滤多语言镜像，只显示主站英文页"
-      : "来自监控基线，按路径整理",
+      ? "已过滤多语言镜像，只显示主站英文页 · 新发现的页面置顶"
+      : "来自监控基线，按路径整理 · 新发现的页面置顶",
   };
 }

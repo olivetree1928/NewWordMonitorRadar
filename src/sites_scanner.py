@@ -24,7 +24,7 @@ MAX_CHILD = 40
 MAX_URLS = 60000
 UA = "NewWordMonitorRadar/0.1 (+sites-sitemap-monitor; contact support@trendmonitor.blog)"
 LOCALE_CODES = {
-    "en", "en-us", "en-gb", "zh", "zh-cn", "zh-tw", "zh-hk", "ja", "ko", "de", "fr", "it", "es",
+    "en", "en-us", "en-gb", "zh", "zh-cn", "zh-tw", "zh-hk", "zh-hant", "zh-hans", "ja-jp", "ko-kr", "ja", "ko", "de", "fr", "it", "es",
     "es-mx", "es-es", "pt", "pt-br", "pt-pt", "hi", "ar", "bn", "id", "ms", "th", "he", "ru",
     "ur", "tr", "vi", "fa", "mr", "ta", "pl", "te", "ne", "da", "fi", "nl", "no", "sv", "uk",
     "cs", "ro", "hu", "el", "bg", "sk", "hr", "lt", "lv", "et", "sl", "sr",

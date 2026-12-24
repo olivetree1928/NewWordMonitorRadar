@@ -88,7 +88,7 @@ const HISTORY_LIMIT = 300;
 
 /** 常见语言前缀；避免把 /ai-xxx 这类产品路径误判成 locale */
 const LOCALE_CODES = new Set([
-  "en", "en-us", "en-gb", "zh", "zh-cn", "zh-tw", "zh-hk", "ja", "ko", "de", "fr", "it", "es",
+  "en", "en-us", "en-gb", "zh", "zh-cn", "zh-tw", "zh-hk", "zh-hant", "zh-hans", "ja-jp", "ko-kr", "ja", "ko", "de", "fr", "it", "es",
   "es-mx", "es-es", "pt", "pt-br", "pt-pt", "hi", "ar", "bn", "id", "ms", "th", "he", "ru",
   "ur", "tr", "vi", "fa", "mr", "ta", "pl", "te", "ne", "da", "fi", "nl", "no", "sv", "uk",
   "cs", "ro", "hu", "el", "bg", "sk", "hr", "lt", "lv", "et", "sl", "sr",
@@ -196,24 +196,32 @@ function extractLocs(xml: string): string[] {
   return out;
 }
 
+/** 线性扫描 <url> 块抽 loc + lastmod；对十几 MB 的大 sitemap 也够快 */
 function extractUrlEntries(xml: string): { loc: string; lastmod: string }[] {
-  const blocks = xml.match(/<url\b[\s\S]*?<\/url>/gi) || [];
-  if (!blocks.length) {
-    return extractLocs(xml).map((loc) => ({ loc, lastmod: "" }));
+  const out: { loc: string; lastmod: string }[] = [];
+  const parts = xml.split(/<url[\s>]/i);
+  for (let i = 1; i < parts.length; i++) {
+    const p = parts[i];
+    const end = p.indexOf("</url>");
+    const block = end >= 0 ? p.slice(0, end) : p;
+    const a = block.indexOf("<loc");
+    if (a < 0) continue;
+    const a2 = block.indexOf(">", a);
+    const a3 = block.indexOf("</loc>", a2);
+    if (a2 < 0 || a3 < 0) continue;
+    const loc = decodeXml(block.slice(a2 + 1, a3).trim());
+    let lastmod = "";
+    const b = block.indexOf("<lastmod");
+    if (b >= 0) {
+      const b2 = block.indexOf(">", b);
+      const b3 = block.indexOf("</lastmod>", b2);
+      if (b2 >= 0 && b3 >= 0) lastmod = block.slice(b2 + 1, b3).trim();
+    }
+    if (loc) out.push({ loc, lastmod });
   }
-  return blocks
-    .map((block) => {
-      const locM = block.match(/<loc[^>]*>\s*([^<]+?)\s*<\/loc>/i);
-      if (!locM) return null;
-      const lastM = block.match(/<lastmod[^>]*>\s*([^<]+?)\s*<\/lastmod>/i);
-      return {
-        loc: decodeXml(locM[1].trim()),
-        lastmod: lastM ? decodeXml(lastM[1].trim()) : "",
-      };
-    })
-    .filter((x): x is { loc: string; lastmod: string } => Boolean(x?.loc));
+  if (!out.length) return extractLocs(xml).map((loc) => ({ loc, lastmod: "" }));
+  return out;
 }
-
 async function collectSitemapUrls(
   sitemapUrl: string,
   depth = 0,
@@ -245,13 +253,8 @@ async function collectSitemapUrls(
     return all;
   }
 
-  // 大站 sitemap（如 Raphael ~14MB）避免逐块解析 <url>，只抽 <loc>
-  if (xml.length > 1_500_000) {
-    return extractLocs(xml)
-      .slice(0, MAX_URLS_PER_SITE)
-      .map((loc) => ({ loc, lastmod: "" }));
-  }
   return extractUrlEntries(xml).slice(0, MAX_URLS_PER_SITE);
+
 }
 
 export async function loadBaseline(kv: KVNamespace | undefined, siteId: string): Promise<Set<string>> {
@@ -409,6 +412,12 @@ export async function scanSitesLive(
 
       if (persist) {
         await saveBaseline(kv, site.id, urls);
+        const lm: Record<string, string> = {};
+        for (const u of urls) {
+          const v = lastmodMap.get(u);
+          if (v) lm[u] = v;
+        }
+        await kv?.put(`lastmod:${site.id}`, JSON.stringify(lm));
       }
 
       newTotal += fresh.length;
@@ -548,16 +557,30 @@ export async function listSitePages(
   for (const h of await loadHistory(env.SITES_KV)) {
     if (h.site_id === siteId && !firstSeen.has(h.url)) firstSeen.set(h.url, h.first_seen);
   }
+  let lastmods: Record<string, string> = {};
+  const lastmodRaw = (await env.SITES_KV?.get(`lastmod:${siteId}`)) ?? null;
+  try {
+    lastmods = JSON.parse(lastmodRaw || "{}");
+  } catch {
+    lastmods = {};
+  }
   const mapped = baseline.map((url) => {
     const { path, keyword } = keywordFromUrl(url);
     const fs = firstSeen.get(url) || "";
-    return { url, path, keyword, site_id: site.id, site_name: site.name, first_seen: fs, is_new: Boolean(fs) };
+    const lastmod = lastmods[url] || "";
+    const ts = Date.parse(lastmod);
+    return {
+      url, path, keyword, site_id: site.id, site_name: site.name,
+      first_seen: fs, is_new: Boolean(fs), lastmod, _ts: Number.isNaN(ts) ? 0 : ts,
+    };
   });
+  // 排序：监控期间新发现的页 → sitemap lastmod 倒序 → 无 lastmod 的按路径
   mapped.sort((a, b) => {
     if (a.is_new !== b.is_new) return a.is_new ? -1 : 1;
     if (a.is_new && a.first_seen !== b.first_seen) return a.first_seen < b.first_seen ? 1 : -1;
-    return 0;
+    return b._ts - a._ts;
   });
+  const withLastmod = mapped.filter((x) => x._ts > 0).length;
   const filtered = q
     ? mapped.filter((x) => `${x.keyword} ${x.path} ${x.url}`.toLowerCase().includes(q))
     : mapped;
@@ -570,9 +593,14 @@ export async function listSitePages(
     total: filtered.length,
     offset,
     limit,
-    items: filtered.slice(offset, offset + limit),
-    note: site.primary_locale_only
-      ? "已过滤多语言镜像，只显示主站英文页 · 新发现的页面置顶"
-      : "来自监控基线，按路径整理 · 新发现的页面置顶",
+    items: filtered.slice(offset, offset + limit).map(({ _ts, ...rest }) => rest),
+    with_lastmod: withLastmod,
+    note:
+      (site.primary_locale_only ? "已过滤多语言镜像，只显示主站英文页 · " : "") +
+      (withLastmod
+        ? `按 sitemap 更新时间倒序（${withLastmod} 页有时间）`
+        : lastmodRaw === null
+          ? "还没拿到该站更新时间（下次扫描成功后按更新时间排序）"
+          : "该站 sitemap 不提供更新时间，只能把监控期间新发现的页置顶"),
   };
 }

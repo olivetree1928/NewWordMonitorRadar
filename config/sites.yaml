@@ -40,3 +40,11 @@ sites:
     proxy_prefix: https://r.jina.ai/
     primary_locale_only: true
     enabled: true
+  - id: heygen
+    name: HeyGen
+    home_url: https://www.heygen.com/
+    # 多语言版本是各自独立的 sitemap，主表只含英文页；博客单独一份一起监控
+    sitemap_url: https://www.heygen.com/sitemap.xml
+    extra_sitemaps: [https://www.heygen.com/sitemap-blogs.xml]
+    primary_locale_only: true
+    enabled: true

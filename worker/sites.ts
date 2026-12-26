@@ -3,6 +3,8 @@ export type SiteConfig = {
   name: string;
   home_url: string;
   sitemap_url: string;
+  /** 同一站还有别的 sitemap（如博客），一起监控 */
+  extra_sitemaps?: string[];
   /** 忽略 /zh/ /ja/ 等多语言路径，只保留主站页 */
   primary_locale_only?: boolean;
   /** sitemap index 里只跟文件名包含该片段的子地图，例如 "-en-" */
@@ -76,6 +78,16 @@ export const DEFAULT_SITES: SiteConfig[] = [
     sitemap_url: "https://yeri.ai/sitemap-pages.xml",
     // Cloudflare Worker 直连常被 403/429，优先经 Jina 拉 XML
     proxy_prefix: "https://r.jina.ai/",
+    primary_locale_only: true,
+    enabled: true,
+  },
+  {
+    id: "heygen",
+    name: "HeyGen",
+    home_url: "https://www.heygen.com/",
+    sitemap_url: "https://www.heygen.com/sitemap.xml",
+    // 多语言版本各自独立 sitemap（sitemap-ja-jp.xml 等），主表只含英文；博客单独一份
+    extra_sitemaps: ["https://www.heygen.com/sitemap-blogs.xml"],
     primary_locale_only: true,
     enabled: true,
   },
@@ -382,6 +394,11 @@ export async function scanSitesLive(
         site.child_include || "",
         site.proxy_prefix || ""
       );
+      for (const extra of site.extra_sitemaps || []) {
+        entries.push(
+          ...(await collectSitemapUrls(extra, 0, new Set(), site.child_include || "", site.proxy_prefix || ""))
+        );
+      }
       let urls = [...new Set(entries.map((e) => e.loc))];
       if (site.primary_locale_only) {
         urls = urls.filter((u) => !hasLocalePrefix(u));

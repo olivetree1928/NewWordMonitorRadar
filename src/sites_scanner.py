@@ -301,6 +301,14 @@ def run_sites_scan(site_ids: list[str] | None = None, notify: bool = True) -> di
                 child_include=str(site.get("child_include") or ""),
                 proxy_prefix=str(site.get("proxy_prefix") or ""),
             )
+            for extra in site.get("extra_sitemaps") or []:
+                entries.extend(
+                    _collect(
+                        str(extra),
+                        child_include=str(site.get("child_include") or ""),
+                        proxy_prefix=str(site.get("proxy_prefix") or ""),
+                    )
+                )
             urls = list(dict.fromkeys(e["loc"] for e in entries))
             if site.get("primary_locale_only"):
                 urls = [u for u in urls if not has_locale_prefix(u)]

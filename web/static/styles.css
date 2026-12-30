@@ -438,3 +438,15 @@ body {
   font-weight: 700;
 }
 .more-wrap { margin-top: 0.9rem; text-align: center; }
+
+/* 原生下拉弹层默认白底，配浅色字看不清：统一深底浅字 */
+select { color-scheme: dark; }
+select option,
+select optgroup {
+  background-color: #121a17;
+  color: #e8f0ec;
+}
+select option:checked {
+  background-color: #1f3d30;
+  color: #3dffa8;
+}

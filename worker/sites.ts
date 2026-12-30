@@ -91,6 +91,21 @@ export const DEFAULT_SITES: SiteConfig[] = [
     primary_locale_only: true,
     enabled: true,
   },
+  {
+    id: "higgsfield",
+    name: "Higgsfield",
+    home_url: "https://higgsfield.ai/",
+    sitemap_url: "https://higgsfield.ai/sitemap-marketing.xml",
+    // 不收用户社区博客 / 项目 / es、ko 镜像，噪音太大
+    extra_sitemaps: [
+      "https://higgsfield.ai/blog/sitemap.xml",
+      "https://higgsfield.ai/apps/sitemap.xml",
+      "https://higgsfield.ai/effects/sitemap.xml",
+      "https://higgsfield.ai/creator-hub/sitemap.xml",
+    ],
+    primary_locale_only: true,
+    enabled: true,
+  },
 ];
 
 const UA = "NewWordMonitorRadar/0.1 (+sites-sitemap-monitor; contact support@trendmonitor.blog)";
